@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'; font-src 'none'; img-src data:">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#e3f3ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="できたこと">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>できたこと</title>
+<style>
+/* 親子できたこと ― 見た目（淡い緑と水彩・丸いボタン・動きなし・赤を使わない）
+   葉の絵は CSS の中に埋め込んだ SVG（外部ファイル・通信なし）。 */
+:root {
+  --ink: #2a3b36;
+  --ink-soft: #567069;
+  --line: #cfe4d8;
+  --card: #fffbe6;        /* クリーム色のカード */
+  --card-line: #efe6b8;
+  --paper: #fffef7;
+  --mark: #7cc4a6;        /* カードの角の印・点々 */
+  /* じぶん・ホーム：ミントの緑 */
+  --acc: #3b9a7f;
+  --acc-deep: #2b7a64;
+  --acc-soft: #e1f3ea;
+  --radius: 20px;
+  --pill: 32px;
+}
+.face-parent { /* おうちの人：やわらかい青緑 */
+  --acc: #3a8da1; --acc-deep: #2a6f81; --acc-soft: #e0f1f4; --mark: #7fbccb;
+}
+.face-both { /* いっしょに：はちみつ色 */
+  --acc: #b57c1c; --acc-deep: #8a5c10; --acc-soft: #fbefcf; --mark: #e0bb6b;
+}
+* { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%; min-height: 100%;
+  background: linear-gradient(180deg, #e3f3ec 0%, #eef8ee 38%, #fbfbf0 100%) fixed;
+}
+html::before {            /* 左上に舞う葉 */
+  content: ""; position: fixed; left: 0; top: 0; width: 170px; height: 113px; z-index: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20210%20140%22%3E%3Cpath%20d%3D%22M20.0%2C18.0%20C27.0%2C14.9%2034.4%2C20.0%2035.6%2C27.0%20C28.9%2C29.5%2020.8%2C25.6%2020.0%2C18.0Z%22%20fill%3D%22%23a9d9b4%22%20fill-opacity%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M21.2%2C18.7%20L33.3%2C25.6%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M70.0%2C52.0%20C69.6%2C46.1%2075.3%2C42.0%2080.7%2C43.0%20C80.8%2C48.5%2075.7%2C53.4%2070.0%2C52.0Z%22%20fill%3D%22%23c3e5b3%22%20fill-opacity%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M70.9%2C51.3%20L79.1%2C44.4%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M118.0%2C16.0%20C122.9%2C17.4%20124.5%2C23.2%20122.1%2C27.3%20C117.6%2C25.7%20115.2%2C20.2%20118.0%2C16.0Z%22%20fill%3D%22%2386c9a2%22%20fill-opacity%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M118.3%2C16.9%20L121.5%2C25.6%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M150.0%2C84.0%20C155.3%2C79.8%20162.9%2C82.4%20165.5%2C88.1%20C160.3%2C91.8%20152.5%2C90.3%20150.0%2C84.0Z%22%20fill%3D%22%23d4eaa9%22%20fill-opacity%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M151.2%2C84.3%20L163.1%2C87.5%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M40.0%2C96.0%20C43.0%2C100.6%2040.4%2C106.5%2035.6%2C108.2%20C32.9%2C103.8%2034.7%2C97.5%2040.0%2C96.0Z%22%20fill%3D%22%239fd6c2%22%20fill-opacity%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M39.6%2C97.0%20L36.2%2C106.4%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M185.0%2C30.0%20C186.3%2C25.5%20191.6%2C24.0%20195.3%2C26.2%20C193.9%2C30.3%20188.9%2C32.6%20185.0%2C30.0Z%22%20fill%3D%22%23b6dfa6%22%20fill-opacity%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M185.8%2C29.7%20L193.8%2C26.8%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M96.0%2C120.0%20C100.2%2C120.5%20102.4%2C125.0%20101.0%2C128.7%20C97.1%2C128.0%2094.3%2C123.9%2096.0%2C120.0Z%22%20fill%3D%22%23a9d9b4%22%20fill-opacity%3D%220.8%22%2F%3E%3Cpath%20d%3D%22M96.4%2C120.7%20L100.2%2C127.4%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E") no-repeat left top / contain; opacity: .9;
+}
+body {
+  margin: 0; position: relative; color: var(--ink); background: none;
+  font-family: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif;
+  font-size: 18px; line-height: 1.75;
+}
+body::before {            /* 右上の枝 */
+  content: ""; position: fixed; right: 0; top: 0; width: 190px; height: 190px; z-index: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20280%20280%22%3E%3Cpath%20d%3D%22M286%2C30%20Q210%2C50%20112%2C196%22%20stroke%3D%22%23c9bb97%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M273.7%2C34.0%20C284.6%2C48.8%20277.6%2C71.3%20262.4%2C79.6%20C252.9%2C65.2%20257.2%2C42.0%20273.7%2C34.0Z%22%20fill%3D%22%23c3e5b3%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M272.8%2C37.7%20L264.1%2C72.8%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M273.7%2C34.0%20C259.4%2C42.0%20240.2%2C33.4%20234.5%2C19.1%20C248.3%2C12.2%20268.4%2C18.5%20273.7%2C34.0Z%22%20fill%3D%22%2386c9a2%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M270.6%2C32.8%20L240.3%2C21.3%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M255.9%2C42.4%20C266.7%2C52.0%20264.9%2C70.5%20254.6%2C79.3%20C244.9%2C69.7%20244.5%2C51.2%20255.9%2C42.4Z%22%20fill%3D%22%23d4eaa9%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M255.8%2C45.3%20L254.8%2C73.8%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M255.9%2C42.4%20C239.6%2C53.0%20216.1%2C44.2%20208.1%2C27.7%20C224.1%2C18.4%20248.4%2C24.4%20255.9%2C42.4Z%22%20fill%3D%22%239fd6c2%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M252.1%2C41.2%20L215.3%2C29.9%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M237.6%2C53.9%20C252.6%2C63.1%20254.5%2C85.6%20244.0%2C98.5%20C230.4%2C89.1%20225.8%2C67.0%20237.6%2C53.9Z%22%20fill%3D%22%23b6dfa6%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M238.1%2C57.5%20L243.1%2C91.8%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M237.6%2C53.9%20C224.9%2C63.0%20205.8%2C56.7%20198.9%2C43.7%20C211.3%2C35.8%20231.0%2C39.8%20237.6%2C53.9Z%22%20fill%3D%22%23a9d9b4%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M234.5%2C53.1%20L204.7%2C45.3%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M218.7%2C68.7%20C231.3%2C73.9%20235.6%2C90.9%20229.2%2C102.1%20C217.6%2C96.5%20211.3%2C80.2%20218.7%2C68.7Z%22%20fill%3D%22%23c3e5b3%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M219.5%2C71.3%20L227.6%2C97.0%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M218.7%2C68.7%20C203.7%2C79.8%20180.7%2C72.8%20172.0%2C57.4%20C186.7%2C47.6%20210.4%2C51.9%20218.7%2C68.7Z%22%20fill%3D%22%2386c9a2%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M215.0%2C67.8%20L179.0%2C59.1%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M199.3%2C86.6%20C211.3%2C98.3%20208.4%2C119.6%20196.0%2C129.5%20C185.3%2C117.9%20185.6%2C96.3%20199.3%2C86.6Z%22%20fill%3D%22%23d4eaa9%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M199.0%2C90.0%20L196.5%2C123.0%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M199.3%2C86.6%20C187.4%2C95.5%20169.2%2C90.0%20162.3%2C77.9%20C173.9%2C70.1%20192.6%2C73.3%20199.3%2C86.6Z%22%20fill%3D%22%239fd6c2%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M196.3%2C85.9%20L167.8%2C79.2%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M179.3%2C107.7%20C195.3%2C119.6%20195.2%2C145.1%20182.1%2C158.6%20C167.7%2C146.7%20164.7%2C121.3%20179.3%2C107.7Z%22%20fill%3D%22%23b6dfa6%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M179.5%2C111.8%20L181.7%2C151.0%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M179.3%2C107.7%20C164.8%2C118.4%20142.8%2C111.6%20134.6%2C96.8%20C148.7%2C87.4%20171.4%2C91.6%20179.3%2C107.7Z%22%20fill%3D%22%23a9d9b4%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M175.7%2C106.8%20L141.3%2C98.4%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M158.7%2C132.0%20C172.6%2C139.9%20175.0%2C160.3%20166.0%2C172.4%20C153.2%2C164.2%20148.4%2C144.3%20158.7%2C132.0Z%22%20fill%3D%22%23c3e5b3%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M159.3%2C135.3%20L164.9%2C166.3%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M158.7%2C132.0%20C147.2%2C140.2%20130.1%2C134.5%20123.9%2C122.8%20C135.1%2C115.7%20152.8%2C119.3%20158.7%2C132.0Z%22%20fill%3D%22%2386c9a2%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M155.9%2C131.3%20L129.1%2C124.2%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M137.6%2C159.5%20C155.2%2C167.0%20160.8%2C190.9%20151.6%2C206.5%20C135.5%2C198.5%20127.0%2C175.5%20137.6%2C159.5Z%22%20fill%3D%22%23d4eaa9%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M138.7%2C163.3%20L149.5%2C199.4%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M137.6%2C159.5%20C130.0%2C174.9%20108.3%2C178.9%2094.8%2C169.9%20C102.7%2C155.8%20123.8%2C149.3%20137.6%2C159.5Z%22%20fill%3D%22%239fd6c2%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M134.2%2C160.4%20L101.2%2C168.4%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M115.9%2C190.2%20C130.5%2C194.7%20136.9%2C213.1%20131.0%2C226.2%20C117.5%2C221.3%20108.9%2C203.7%20115.9%2C190.2Z%22%20fill%3D%22%23b6dfa6%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M117.1%2C193.1%20L128.7%2C220.8%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M115.9%2C190.2%20C109.7%2C201.9%2092.8%2C204.4%2082.6%2C197.2%20C89.1%2C186.4%20105.5%2C182.0%20115.9%2C190.2Z%22%20fill%3D%22%23a9d9b4%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M113.2%2C190.8%20L87.6%2C196.1%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M112.0%2C196.0%20C116.7%2C212.4%20103.3%2C229.9%2087.5%2C232.5%20C83.9%2C216.9%2095.1%2C197.9%20112.0%2C196.0Z%22%20fill%3D%22%2386c9a2%22%20fill-opacity%3D%220.72%22%2F%3E%3Cpath%20d%3D%22M110.0%2C198.9%20L91.2%2C227.1%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E") no-repeat right top / contain;
+}
+body::after {             /* 左下の枝 */
+  content: ""; position: fixed; left: 0; bottom: 0; width: 150px; height: 150px; z-index: 0; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%20220%22%3E%3Cpath%20d%3D%22M-6%2C176%20Q60%2C168%20120%2C60%22%20stroke%3D%22%23c9bb97%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%222.4%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M4.5%2C174.1%20C-0.5%2C162.7%207.4%2C148.7%2018.7%2C145.4%20C22.9%2C156.4%2016.7%2C171.2%204.5%2C174.1Z%22%20fill%3D%22%23a9d9b4%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M5.7%2C171.8%20L16.6%2C149.7%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M4.5%2C174.1%20C15.4%2C174.7%2023.1%2C186.4%2021.3%2C196.5%20C11.0%2C195.4%202.0%2C184.7%204.5%2C174.1Z%22%20fill%3D%22%23c3e5b3%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M5.9%2C175.9%20L18.8%2C193.2%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M24.0%2C167.0%20C14.4%2C155.5%2019.0%2C136.8%2031.0%2C129.3%20C39.4%2C140.6%2037.1%2C159.7%2024.0%2C167.0Z%22%20fill%3D%22%2386c9a2%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M24.6%2C164.0%20L29.9%2C134.9%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M24.0%2C167.0%20C35.1%2C159.4%2051.4%2C164.9%2057.2%2C176.1%20C46.5%2C182.8%2029.6%2C179.3%2024.0%2C167.0Z%22%20fill%3D%22%23d4eaa9%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M26.7%2C167.8%20L52.2%2C174.8%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M43.3%2C155.5%20C33.7%2C148.5%2033.6%2C133.3%2041.3%2C125.1%20C50.0%2C132.2%2051.9%2C147.3%2043.3%2C155.5Z%22%20fill%3D%22%239fd6c2%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M43.1%2C153.1%20L41.6%2C129.7%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M43.3%2C155.5%20C55.3%2C145.0%2075.3%2C149.5%2083.6%2C162.0%20C71.7%2C171.2%2051.4%2C169.2%2043.3%2C155.5Z%22%20fill%3D%22%23b6dfa6%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M46.5%2C156.0%20L77.5%2C161.0%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M62.3%2C139.4%20C49.1%2C133.7%2045.1%2C115.7%2052.0%2C104.1%20C64.1%2C110.2%2070.3%2C127.5%2062.3%2C139.4Z%22%20fill%3D%22%23a9d9b4%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M61.5%2C136.6%20L53.6%2C109.4%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M62.3%2C139.4%20C71.3%2C130.3%2087.5%2C132.7%2095.0%2C142.2%20C86.0%2C150.3%2069.6%2C149.9%2062.3%2C139.4Z%22%20fill%3D%22%23c3e5b3%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M64.9%2C139.7%20L90.1%2C141.8%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M81.0%2C118.9%20C70.0%2C116.4%2064.3%2C103.1%2068.0%2C93.2%20C78.2%2C96.1%2085.4%2C108.6%2081.0%2C118.9Z%22%20fill%3D%22%2386c9a2%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M79.9%2C116.8%20L69.9%2C97.0%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M81.0%2C118.9%20C91.2%2C107.5%20110.8%2C109.4%20120.2%2C120.4%20C110.0%2C130.6%2090.3%2C131.0%2081.0%2C118.9Z%22%20fill%3D%22%23d4eaa9%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M84.1%2C119.0%20L114.3%2C120.1%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M99.4%2C93.8%20C88.0%2C86.2%2087.1%2C68.6%2095.7%2C58.8%20C106.0%2C66.6%20109.0%2C83.9%2099.4%2C93.8Z%22%20fill%3D%22%239fd6c2%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M99.1%2C91.0%20L96.2%2C64.1%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M99.4%2C93.8%20C107.4%2C84.6%20122.9%2C85.8%20130.6%2C94.3%20C122.7%2C102.6%20107.1%2C103.3%2099.4%2C93.8Z%22%20fill%3D%22%23b6dfa6%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M101.9%2C93.9%20L125.9%2C94.2%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M117.6%2C64.3%20C108.0%2C59.7%20105.4%2C46.4%20110.8%2C37.9%20C119.6%2C42.7%20123.8%2C55.7%20117.6%2C64.3Z%22%20fill%3D%22%23a9d9b4%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M117.1%2C62.2%20L111.8%2C41.9%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M117.6%2C64.3%20C127.1%2C53.1%20145.9%2C54.4%20155.2%2C64.6%20C145.7%2C74.7%20126.9%2C75.7%20117.6%2C64.3Z%22%20fill%3D%22%23c3e5b3%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M120.6%2C64.3%20L149.6%2C64.6%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M120.0%2C60.0%20C115.2%2C47.3%20124.6%2C32.4%20137.1%2C29.2%20C141.0%2C41.5%20133.4%2C57.4%20120.0%2C60.0Z%22%20fill%3D%22%23c3e5b3%22%20fill-opacity%3D%220.6%22%2F%3E%3Cpath%20d%3D%22M121.4%2C57.5%20L134.5%2C33.8%22%20stroke%3D%22%23ffffff%22%20stroke-opacity%3D%22.55%22%20stroke-width%3D%221%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E") no-repeat left bottom / contain; opacity: .85;
+}
+#app, #dlg { position: relative; z-index: 1; }
+#dlg { position: fixed; z-index: 5; }
+*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+
+h1:focus, h2:focus, main:focus, [tabindex="-1"]:focus { outline: none; }
+.face { max-width: 640px; margin: 0 auto; padding: 18px 18px 56px; }
+h1 {
+  font-size: 1.65rem; margin: 10px 0 6px; letter-spacing: .04em; color: var(--acc-deep); font-weight: 700;
+}
+h1::after {               /* 点々の飾り */
+  content: ""; display: block; width: 90px; height: 8px; margin-top: 8px;
+  background: radial-gradient(circle, var(--mark) 3px, transparent 3.5px) 0 50% / 18px 8px repeat-x;
+}
+h2 { font-size: 1.15rem; margin: 26px 0 8px; color: var(--acc-deep); font-weight: 700; }
+h2::before {              /* 葉のかたち */
+  content: ""; display: inline-block; width: .72em; height: .72em; margin-right: .5em;
+  background: var(--mark); border-radius: 0 85% 0 85%; vertical-align: -.02em;
+}
+h3 { font-size: 1.04rem; margin: 20px 0 6px; color: var(--ink); }
+p { margin: 6px 0; }
+.lead { color: var(--ink-soft); margin-bottom: 16px; font-size: 1.05rem; }
+.sub { color: var(--ink-soft); font-size: .92rem; }
+.notice {
+  font-size: .86rem; color: var(--ink-soft); background: rgba(255, 255, 255, .72);
+  border: 1.5px solid var(--line); border-radius: 18px; padding: 10px 14px; margin: 18px 0;
+}
+.foot { text-align: center; margin-top: 22px; font-size: .92rem; }
+.foot a { color: var(--ink-soft); display: inline-block; padding: 12px 8px; min-height: 44px; }
+
+.back {
+  display: inline-block; color: var(--acc-deep); text-decoration: none; padding: 8px 14px; font-size: .95rem;
+  background: rgba(255, 255, 255, .7); border: 1.5px solid var(--line); border-radius: 999px; margin-bottom: 4px; min-height: 40px;
+}
+.back:focus-visible, .btn:focus-visible, .tabs a:focus-visible, .more:focus-visible, .tiny:focus-visible, input:focus-visible { outline: 3px solid #f0c75e; outline-offset: 2px; }
+
+.stack { display: flex; flex-direction: column; gap: 14px; margin: 16px 0; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.row .btn { flex: 1 1 200px; }
+
+/* ボタン：丸く、色のかたまりで見せる */
+.btn {
+  position: relative; display: block; width: 100%; min-height: 58px; padding: 12px 20px;
+  border-radius: var(--pill); border: 2px solid var(--line); background: #fff;
+  color: var(--ink); font: inherit; text-align: center; text-decoration: none; cursor: pointer;
+  box-shadow: 0 3px 0 rgba(60, 130, 105, .10), 0 8px 18px rgba(60, 130, 105, .09);
+}
+.btn small { display: block; font-size: .82rem; color: var(--ink-soft); margin-top: 2px; }
+.btn small.tagline { margin: 0 0 2px; }
+.btn.big { min-height: 76px; font-size: 1.12rem; font-weight: 700; display: flex; flex-direction: column; justify-content: center; padding-left: 24px; padding-right: 52px; }
+.btn.big::after {          /* 右の「»」 */
+  content: "\00BB"; position: absolute; right: 22px; top: 50%; transform: translateY(-52%); font-size: 1.5rem; font-weight: 700; line-height: 1;
+}
+.btn.parent { --acc: #3a8da1; --acc-deep: #2a6f81; --mark: #7fbccb; }
+.btn.both { --acc: #b57c1c; --acc-deep: #8a5c10; --mark: #e0bb6b; }
+.btn.kid, .btn.parent, .btn.both { background: var(--acc); border-color: var(--acc); color: #fff; }
+.btn.kid small, .btn.parent small, .btn.both small { color: rgba(255, 255, 255, .92); }
+.btn.kid.on { background: var(--acc-deep); border-color: var(--acc-deep); }
+.btn.kid.on::before { content: "\2713\00a0"; }
+.btn.kid-plain, .btn.both-plain { background: #fff; border-color: var(--mark); color: var(--acc-deep); }
+.btn.quiet { background: rgba(255, 255, 255, .8); border-color: #c9d2cc; color: var(--ink-soft); box-shadow: none; }
+/* 長い題名の一覧は、やわらかい白のカード＋右に「»」 */
+.btn.big.left, .btn.left {
+  text-align: left; background: #fff; border-color: var(--mark); color: var(--ink); font-weight: 600; border-radius: 26px;
+}
+.btn.big.left::after { color: var(--acc); }
+.btn.left small.tagline { color: var(--acc-deep); font-weight: 600; }
+.more {
+  background: rgba(255, 255, 255, .7); border: 2px dashed var(--mark); border-radius: var(--pill);
+  color: var(--acc-deep); font: inherit; font-size: .95rem; padding: 10px; min-height: 50px; width: 100%; cursor: pointer;
+}
+
+.tabs { display: flex; gap: 8px; margin: 14px 0 6px; }
+.tabs a {
+  flex: 1; text-align: center; padding: 10px 4px; text-decoration: none; color: var(--ink-soft);
+  border-radius: 999px; min-height: 48px; background: rgba(255, 255, 255, .7); border: 2px solid var(--line);
+}
+.tabs a.on { color: #fff; background: var(--acc); border-color: var(--acc); font-weight: 700; }
+.kid-title { color: var(--acc-deep); }
+
+/* カード：クリーム色＋角の印 */
+.card {
+  position: relative; background: var(--card); border: 1.5px solid var(--card-line); border-radius: var(--radius);
+  padding: 16px 20px; margin: 14px 0; box-shadow: 0 6px 16px rgba(190, 170, 90, .10);
+}
+.card::before, .card::after { content: ""; position: absolute; width: 13px; height: 13px; border: 0 solid var(--mark); pointer-events: none; }
+.card::before { left: 9px; top: 9px; border-width: 2px 0 0 2px; }
+.card::after { right: 9px; bottom: 9px; border-width: 0 2px 2px 0; }
+.card.done { background: #effaf2; border-color: #9fd6b6; }
+.card.warn { border-left: 6px solid var(--acc); }
+.card ul { padding-left: 1.2em; margin: 6px 0; }
+.big-text { font-size: 1.2rem; font-weight: 700; }
+.first { color: var(--acc-deep); font-weight: 700; }
+.goal-now { background: var(--acc-soft); border-radius: 16px; padding: 10px 14px; }
+
+.list { list-style: none; padding: 0; margin: 10px 0; }
+.list li { background: var(--paper); border: 1.5px solid var(--card-line); border-radius: 18px; padding: 10px 14px; margin-bottom: 8px; }
+.date { display: inline-block; min-width: 3.2em; color: var(--acc-deep); font-size: .88rem; font-weight: 600; margin-right: 6px; }
+.tag { display: inline-block; font-size: .78rem; color: var(--acc-deep); background: var(--acc-soft); border: 0; border-radius: 999px; padding: 1px 10px; margin-left: 4px; }
+.note { display: block; font-size: .88rem; color: var(--ink-soft); }
+.basis { display: block; font-size: .78rem; color: var(--ink-soft); margin-top: 2px; }
+
+.steps { padding-left: 1.4em; margin: 10px 0; }
+.steps li { padding: 8px 10px; border-radius: 16px; margin-bottom: 6px; }
+.steps li.now { background: var(--acc-soft); font-weight: 600; }
+.face-parent .steps li { background: none; }
+
+.toggle-row { display: flex; align-items: center; gap: 10px; background: var(--paper); border: 1.5px solid var(--card-line); border-radius: var(--radius); padding: 10px 12px; }
+.toggle-row > span { flex: 1; }
+.toggle-row .btn { width: auto; min-width: 9.5em; min-height: 48px; font-size: .92rem; box-shadow: none; }
+
+.item-row { display: flex; align-items: center; gap: 10px; }
+.item-row .btn { flex: 1; min-width: 0; }
+.item-row .tiny { flex: none; }
+.say { padding-left: 1.2em; }
+.say li { margin-bottom: 10px; }
+.say li::marker { color: var(--acc); font-weight: 700; }
+.avoid-item { background: #fff8ea; border: 1.5px solid #efddb0; border-left: 6px solid #e0bb6b; border-radius: 18px; padding: 12px 16px; margin-bottom: 12px; }
+.avoid-text { font-weight: 700; color: #5b4a2c; }
+.k { display: inline-block; font-size: .8rem; color: var(--acc-deep); background: var(--acc-soft); border-radius: 999px; padding: 1px 10px; margin-right: 6px; }
+
+.memo-form label { display: block; font-size: .95rem; margin: 10px 0 4px; color: var(--ink-soft); }
+input[type="text"] {
+  width: 100%; font: inherit; padding: 12px 18px; border: 2px solid var(--line); border-radius: 26px; background: #fff; color: var(--ink); min-height: 54px;
+}
+input[type="text"]:focus { border-color: var(--acc); }
+.memo-form .btn { margin-top: 12px; }
+.memo-list { list-style: none; padding: 0; }
+.memo-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--paper); border: 1.5px solid var(--card-line); border-radius: 20px; padding: 10px 14px; margin-bottom: 10px; }
+.memo-list .check { flex: 1 1 200px; display: flex; gap: 10px; align-items: flex-start; cursor: pointer; min-width: 0; min-height: 44px; }
+.memo-list .check > span, .list li, .card, .toggle-row > span, .btn, h2, h3, p { overflow-wrap: anywhere; min-width: 0; }
+.memo-list input[type="checkbox"] { width: 30px; height: 30px; margin-top: 3px; accent-color: var(--acc); flex: none; }
+.memo-list .answer { flex: 1 1 100%; display: flex; gap: 8px; }
+.memo-list .answer input { flex: 1; min-width: 0; }
+.tiny { font: inherit; font-size: .88rem; background: #fff; border: 1.5px solid var(--mark); border-radius: 999px; padding: 8px 16px; min-height: 44px; cursor: pointer; color: var(--acc-deep); }
+
+.preview { white-space: pre-wrap; word-break: break-word; background: var(--paper); border: 1.5px solid var(--card-line); border-radius: 18px; padding: 14px; font: inherit; font-size: .95rem; }
+
+#dlg { inset: 0; background: rgba(40, 70, 60, .32); display: flex; align-items: center; justify-content: center; padding: 16px; }
+#dlg[hidden] { display: none; }
+.dlg-box { background: var(--card); border-radius: 26px; padding: 22px; max-width: 440px; width: 100%; border: 1.5px solid var(--card-line); box-shadow: 0 14px 40px rgba(30, 60, 50, .25); }
+
+@media (min-width: 700px) {
+  body { font-size: 19px; }
+  .face { padding: 28px 28px 64px; }
+  body::before { width: 280px; height: 280px; }
+  body::after { width: 210px; height: 210px; }
+  html::before { width: 220px; height: 146px; }
+}
+
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:16px">読み込んでいます…（data.js と app.js が同じフォルダにあるか確かめてください）</p></div>
+<div id="dlg" hidden></div>
+<script>
+/*
+  親子できたこと ― 中身のデータ（ここだけ書き換えれば、アプリの文言が変わります）
+
+  書き換え方
+  ・「" "」の中の文字だけを書き換えます。記号（{ } [ ] , :）は消さないでください。
+  ・行を足すときは、上の行をまるごとコピーして、id を別の名前にします（id は英数字。同じ名前を2回使わない）。
+  ・保存したら、アプリを開き直すと反映されます。スマホ用の1ファイル版は「1ファイル版を作る.py」を実行して作り直します。
+  ・1画面に出る選択は3つまでです。4つ以上入れると「ほかを見る」で次の3つが出ます。
+
+  basis（土台の考え方）の記号 ― 中身は 00_設計.md の「土台の考え方」
+    A 課題を小さく分ける   B 先に予告する       C 選択肢を絞る
+    D 結果より取り組みを認める  E 他の子と比べない  F 本人の得意を活かす
+    G 離れた後に戻れる道を残す  H 本人のペースを尊重する
+*/
+window.APP_DATA = {
+
+  // ───────── アプリ全体の文 ─────────
+  notice: "学校や主治医の支援と並べて使うもの。主治医の意見を優先してください。",
+
+  // 土台の考え方の名前（親の面で、声かけの下に小さく出ます）
+  basisNames: {
+    A: "小さく分ける", B: "先に予告する", C: "選択肢を絞る", D: "取り組みを認める",
+    E: "他の子と比べない", F: "得意を活かす", G: "戻れる道を残す", H: "本人のペース"
+  },
+
+  // ───────── 子どもの面：できたこと（3つまでがちょうどよい） ─────────
+  recordCategories: [
+    { id: "roblox", label: "ロブロックス", items: [
+      { id: "rb_new",   label: "あたらしい ゲームを ためした" },
+      { id: "rb_hard",  label: "むずかしい ところを こえた" },
+      { id: "rb_make",  label: "なにかを つくった" }
+    ]},
+    { id: "rokuga", label: "ろくが", items: [
+      { id: "rk_rec",   label: "ろくがを してみた" },
+      { id: "rk_voice", label: "こえを いれてみた" },
+      { id: "rk_show",  label: "かぞくに 見せた" }
+    ]},
+    { id: "fudan", label: "ふだんの こと", items: [
+      { id: "fd_done",  label: "やることを 1つ おわらせた" },
+      { id: "fd_try",   label: "はじめての ことを ためした" },
+      { id: "fd_rest",  label: "つかれたとき じぶんで やすめた" }
+    ]}
+  ],
+
+  // ───────── 子どもの面：めあて（1組2〜3個。「ほかの めあて」で次の組） ─────────
+  goalSets: [
+    [ "あたらしい ゲームを 1つ ためす", "むずかしい ところに また いどんでみる", "なにか 1つ つくってみる" ],
+    [ "ろくがを 1回 してみる", "やることを 1つ おわらせる", "つかれたら じぶんで やすむ" ]
+  ],
+
+  // ───────── つながりの段階（子どもが自分で進む・戻る。自動では進まない） ─────────
+  // 知らない人との交流は入れないこと。
+  connectStages: [
+    { label: "ひとりで あそぶ", note: "ここも だいじな ばしょ。ずっと ここでも いいよ。", basis: ["H"] },
+    { label: "かぞくの 1人と いっしょに あそぶ", note: "1回だけでも いいよ。", basis: ["A", "H"] },
+    { label: "かぞくの 1人に あそびかたを おしえる", note: "とくいな ことを おしえる ばん。", basis: ["F", "A"] },
+    { label: "じぶんで えらんだ 1人に おしえる", note: "いとこ、しっている ともだち など。えらぶのは きみ。ネットだけで しりあった 人は ふくめないよ。", basis: ["F", "C", "H"] },
+    { label: "しっている ともだちと いっしょに あそぶ", note: "がっこうなどで あったことが ある ともだち。ネットだけで しりあった 人は、ここには ふくめないよ。", basis: ["A", "H"] }
+  ],
+
+  // 親の面で、つながりの段階の下に出す一文
+  connectParentNote: "知らない人との交流は、段階に入れていません。",
+
+  // ───────── 録画の段階（アプリは録画も公開もしない。段階を見せるだけ） ─────────
+  recordStages: [
+    { label: "ろくがは しない", note: "それでも だいじょうぶ。いつでも かえられるよ。", basis: ["H"] },
+    { label: "ろくがを してみる", note: "じぶんだけで 見る。だれにも 見せなくて いい。", basis: ["A", "H"] },
+    { label: "こえを いれてみる", note: "いやなら こえなしの ままで いいよ。", basis: ["A", "C"] },
+    { label: "かぞくに 見せる", note: "見せたい ものだけ えらんで いい。", basis: ["C", "H"] },
+    { label: "おうちの人に そうだんする", note: "見せたいと 思ったら、おうちの人の アカウントで 家族だけに 見せる しかたを いっしょに 考えるよ。", basis: ["H"] }
+  ],
+
+  // 親の面に出す「限定公開」の注意（録画の最後の段階）
+  recordingNotes: [
+    "公開するかどうかは、本人が「見せたい」と言ってから考えます。親からは勧めません。",
+    "限定公開は親（保護者）のアカウントで行います。13歳未満は自分の YouTube アカウントを作れず、保護者が管理するお子さま用アカウントでも動画のアップロードはできない仕組みです（Google 公式ヘルプ、2026年12月に確認）。",
+    "限定公開は「リンクを知っている人なら誰でも見られ、さらに共有もできる」設定です。リンクを送る家族には「ほかの人に転送しないでね」と伝えてください。",
+    "コメントはオフにしておきます（動画ごとに設定できます）。",
+    "公開する前に、名前・学校・家の場所が分かるものが映っていないか、声で入っていないか、ほかのプレイヤーの名前やチャットが映っていないかを、本人と一緒に見ます。"
+  ],
+
+  // ───────── 親の面：お願いカード（本人の得意に関わる小さな頼みごと） ─────────
+  // 断っても何も減らない。用事を押しつけるカードにしない。
+  cards: [
+    { id: "c_howto", tag: "ロブロックス", title: "このゲームの やり方を 教えて", detail: "おうちの人は まだ くわしく ないんだ。ちょっとだけ 教えて ほしいな。", basis: ["F"] },
+    { id: "c_once",  tag: "ロブロックス", title: "いっしょに 1ゲームだけ あそびたいな", detail: "1ゲームで おわりで いいよ。", basis: ["F", "A"] },
+    { id: "c_rec",   tag: "ろくが",       title: "ろくがの しかたを 教えて", detail: "どうやって ろくがするのか 知りたいな。", basis: ["F"] },
+    { id: "c_pc",    tag: "パソコン・スマホ", title: "パソコンや スマホの つかいかたを 教えて", detail: "いま こまっている ことを 見せるね。", basis: ["F", "H"] }
+  ],
+
+  // 一緒の面：「助かった」を言葉にする例（お願いカードが終わったとき）
+  thanksPhrases: [ "教えてくれて 助かったよ", "わかりやすかった", "あなたに 聞いて よかった" ],
+
+  // 一緒の面：見せてくれた記録を言葉にする例（結果より取り組みを認める）
+  praisePhrases: [ "やってみたんだね", "見せてくれて ありがとう", "どうやったか、聞いても いい？" ],
+
+  // ───────── 親の面：困った場面（グループごとに3つまで） ─────────
+  // 各場面：声かけ例3つ（say）・避けたい声かけ1つ以上（avoid：なぜ・代わり）・今日の小さな目標1つ（goal）
+  // keywords：親が文字で困りごとを書いたときに、この場面を見つけるための言葉。漢字とひらがなの両方を入れる。カタカナを含む言葉はカタカナのまま照らすので、ひらがなでも当てたいときは、ひらがなも並べる。1文字の言葉は何にでも当たるので、なるべく2文字以上。
+  sceneGroups: [
+    { group: "朝・夜の暮らし", scenes: [
+      { id: "s_wake", title: "朝、なかなか起きられない",
+        keywords: ["起き", "おき", "朝起", "あさおき", "寝坊", "ねぼう", "目覚まし", "めざまし", "起こして", "おこして", "起こしても", "二度寝", "にどね", "寝起き", "ねおき", "目が覚め", "めがさめ", "目覚め", "朝が弱", "あさがよわ"],
+        say: [
+          { text: "おはよう。あと5分したら、カーテンを開けるね", basis: ["B"] },
+          { text: "起きたら、最初は顔を洗う？ 着替える？", basis: ["C"] },
+          { text: "起きてきたね", basis: ["D"] }
+        ],
+        avoid: [
+          { text: "何回言ったら起きるの！", why: "責める言葉で朝が始まると、気分が重くなり、次の動きにつながりにくいことがあります。", instead: "おはよう。起きる時間だよ" }
+        ],
+        goal: "「あと5分でカーテンを開けるね」と、起こす前に1回だけ予告する。",
+        basis: ["B", "C", "D"]
+      },
+      { id: "s_ready", title: "朝の身支度が進まない",
+        keywords: ["支度", "したく", "着替え", "きがえ", "準備", "じゅんび", "遅刻", "ちこく", "間に合わ", "まにあわ", "朝ごはん", "あさごはん"],
+        say: [
+          { text: "次は着替えだよ", basis: ["A", "B"] },
+          { text: "着替えと歯みがき、どっちを先にする？", basis: ["C"] },
+          { text: "着替え、終わってるね。あと1つだよ", basis: ["A", "D"] }
+        ],
+        avoid: [
+          { text: "早くして！ 遅れるよ！", why: "急かされると、何から手をつければいいか分からなくなる子がいます。", instead: "次は靴下だよ" }
+        ],
+        goal: "朝の支度を3つ以下に分け、順番を紙に書いて見える所に貼る。",
+        basis: ["A", "B", "C", "D"]
+      },
+      { id: "s_sleep", title: "寝る時間になっても寝ない",
+        keywords: ["寝ない", "ねない", "寝る時間", "ねるじかん", "夜ふかし", "夜更かし", "よふかし", "夜中", "よなか", "布団", "ふとん", "眠らない", "ねむらない", "寝つけ", "寝付", "ねつけ", "なかなか寝", "寝かしつけ", "ねかしつけ", "就寝", "寝ようとしない", "ねようとしない", "夜遅く", "夜おそく", "よるおそく", "遅くまで起き", "寝られない", "ねられない", "一人で寝", "ひとりで寝"],
+        say: [
+          { text: "あと15分で電気を消すよ", basis: ["B"] },
+          { text: "寝る前に、本を読む？ 音楽を聞く？", basis: ["C"] },
+          { text: "布団に入ったね。おやすみ", basis: ["D"] }
+        ],
+        avoid: [
+          { text: "いつまで起きてるの！ 明日起きられないよ", why: "先の心配を言われると、かえって気持ちが落ち着かなくなることがあります。", instead: "9時だよ。電気を消すね" }
+        ],
+        goal: "寝る前の流れ（歯みがき → 着替え → 布団）を、毎日同じ順番にする。",
+        basis: ["A", "B", "C", "D"]
+      },
+      { id: "s_bath", title: "お風呂や歯みがきを嫌がる",
+        keywords: ["風呂", "ふろ", "歯みがき", "はみがき", "歯磨き", "歯ブラシ", "はぶらし", "シャワー", "しゃわー", "湯船", "ゆぶね", "お湯", "おゆ", "洗う", "あらう", "シャンプー", "しゃんぷー"],
+        say: [
+          { text: "今入る？ テレビが終わってから入る？", basis: ["C", "B"] },
+          { text: "今日はシャワーだけでもいいよ", basis: ["A", "H"] },
+          { text: "歯ブラシ、赤と青どっちにする？", basis: ["C"] }
+        ],
+        avoid: [
+          { text: "汚いでしょ、早く入りなさい", why: "「汚い」と言われると、自分が責められたと感じることがあります。嫌がる理由が、熱さや音など別の所にあることもあります。", instead: "熱い？ 音？ におい？ どれが一番いや？" }
+        ],
+        goal: "嫌がる所（熱さ・音・におい など）を1つだけ聞いてみる。",
+        basis: ["A", "B", "C", "H"]
+      }
+    ]},
+    { group: "学校のこと", scenes: [
+      { id: "s_practice", title: "自分よりうまい子がいて、行事の練習をやりたがらない",
+        keywords: ["練習", "れんしゅう", "行事", "ぎょうじ", "発表", "はっぴょう", "運動会", "うんどうかい", "学芸会", "音楽会", "うまい子", "上手", "じょうず", "下手", "へた", "うまくできない", "下手だから", "へただから", "みんなより下手", "できる子がいる"],
+        say: [
+          { text: "どこまでなら やれそう？ 全部じゃなくていいよ", basis: ["A", "H"] },
+          { text: "家で練習するなら、ひとりでやる？ 一緒にやる？", basis: ["C", "H"] },
+          { text: "さっきの練習で、やりやすかったのはどこ？", basis: ["D", "E", "H"] }
+        ],
+        avoid: [
+          { text: "○○ちゃんは もうできてるよ", why: "他の子と比べられると、本人は自分の進みが見えにくくなり、恥ずかしさが残ることがあります。", instead: "あなたのペースでいいよ" },
+          { text: "みんな見てるよ、がんばって", why: "見られていると意識すると、力を出しにくくなる子がいます。", instead: "家で、ひとりで練習してもいいよ" }
+        ],
+        goal: "練習の最初の部分だけを、家で1回。ひとりか一緒かは本人が選ぶ。",
+        basis: ["A", "C", "E", "H"]
+      },
+      { id: "s_change", title: "クラス替えなど、慣れた環境が変わる",
+        keywords: ["クラス替え", "くらすがえ", "新学期", "しんがっき", "進級", "しんきゅう", "転校", "てんこう", "席替え", "せきがえ", "担任", "たんにん", "環境", "かんきょう", "引っ越し", "ひっこし", "クラスが変", "クラスがか", "新しい先生", "新しい担任", "進学", "入学", "学年が"],
+        say: [
+          { text: "クラスが変わるね。分かっていることを先に一緒に見ておこう", basis: ["B", "A"] },
+          { text: "先に知りたいのはどれ？ 先生、席、時間割", basis: ["C", "B"] },
+          { text: "話したくない日があっても大丈夫。家ではいつもどおりでいいよ", basis: ["H", "G"] }
+        ],
+        avoid: [
+          { text: "あなたは慣れるのに時間がかかる子だから", why: "決めつけです。くり返し聞くと、本人が「自分はそういう子だ」と思い込むことがあります。", instead: "先に分かっていると、安心することもあるよ。何を知りたい？" },
+          { text: "気にしすぎだよ", why: "本人にとっては、大きな変化のことがあります。気持ちを小さく扱われたと感じることがあります。", instead: "変わるのは大変だよね。一番気になるのはどこ？" }
+        ],
+        goal: "新しいクラス（場所）について、分かっていることを1つだけ先に伝える。",
+        basis: ["A", "B", "C", "G", "H"]
+      },
+      { id: "s_homework", title: "宿題や苦手な課題に取りかかれない",
+        keywords: ["宿題", "しゅくだい", "宿題をやらない", "しゅくだいをやらない", "勉強", "べんきょう", "課題", "かだい", "取りかか", "とりかか", "ドリル", "どりる", "プリント", "ぷりんと"],
+        say: [
+          { text: "最初の1問だけ やってみる？", basis: ["A"] },
+          { text: "先にやるのは、漢字と計算のどっちにする？", basis: ["C"] },
+          { text: "終わったら呼んでね。そばにいなくても大丈夫？", basis: ["H"] }
+        ],
+        avoid: [
+          { text: "なんでこんな簡単なことができないの", why: "できない理由を責められると、取りかかる前の不安がさらに大きくなることがあります。", instead: "どの問題が むずかしい？ 最初の1つを一緒に見よう" },
+          { text: "ずっと横で見ててあげるから、やってごらん", why: "横でずっと見られていると、確かめられている感じがして、手が止まる子がいます。", instead: "終わったら教えてね。そばにいなくても大丈夫？" }
+        ],
+        goal: "最初の1問（1行）まで取りかかれたら、そこで「始めたね」と伝える。",
+        basis: ["A", "C", "D", "H"]
+      },
+      { id: "s_school", title: "朝、学校に行きたがらない",
+        keywords: ["学校に行", "がっこうにい", "学校行", "がっこういき", "行きたくない", "いきたくない", "行きたがらない", "いきたがらない", "行かない", "行けない", "行きしぶ", "いきしぶ", "登校", "とうこう", "休みたい", "やすみたい", "不登校", "おなかが痛", "お腹が痛", "おなかがいた", "腹痛", "頭が痛", "あたまがいた", "頭痛", "ずつう", "気持ち悪", "体調が悪", "具合が悪", "ぐあいがわる"],
+        say: [
+          { text: "行きたくないんだね", basis: ["H"] },
+          { text: "朝がいや？ 行くとちゅう？ 教室？", basis: ["C", "H"] },
+          { text: "校門まで一緒に行ってみる？", basis: ["A", "H"] }
+        ],
+        avoid: [
+          { text: "みんな行ってるんだから行きなさい", why: "「みんな」と比べられると、理由を言う前に話が終わり、行きたくない気持ちだけが残ることがあります。", instead: "行きたくない理由、言えるときに教えてね" }
+        ],
+        goal: "行きたくない理由を1つだけ聞いてみる（言わなくてもよい）。何日も続くときや、おなかや頭が痛いと言うときは、担任・学校・主治医に相談する。",
+        basis: ["A", "C", "E", "H"]
+      }
+    ]},
+    { group: "友だち・先生", scenes: [
+      { id: "s_friend", title: "友だちとけんかした・もめた",
+        keywords: ["友だち", "ともだち", "友達", "けんか", "喧嘩", "もめ", "いじわる", "意地悪", "仲間はずれ", "なかまはずれ", "悪口", "わるぐち", "いじめ", "無視され", "むしされ", "からかわ", "仲間外れ", "のけ者", "ひとりぼっち", "一人ぼっち"],
+        say: [
+          { text: "そうだったんだ。話してくれてありがとう", basis: ["H"] },
+          { text: "思い出せる所から教えて。順番はばらばらでいいよ", basis: ["A", "H"] },
+          { text: "今度いやなことがあったら、先生に言う？ その場を離れる？", basis: ["C", "G"] }
+        ],
+        avoid: [
+          { text: "あなたも悪かったんじゃないの？", why: "最初に「あなたも」と言われると、最後まで聞いてもらえなかったと感じ、次は黙ってしまうことがあります。", instead: "それは嫌だったね。話してくれてありがとう" }
+        ],
+        goal: "何があったかを、本人の言葉で最後まで聞く（途中で意見を言わない）。たたかれた・仲間はずれ・無視が続くときは、早めに担任に相談する。担任に伝えても続くときは、24時間子供SOSダイヤル（0120-0-78310）もある。",
+        basis: ["A", "C", "G", "H"]
+      },
+      { id: "s_scolded", title: "先生に注意されて帰ってきた",
+        keywords: ["注意", "ちゅうい", "怒られ", "おこられ", "叱られ", "しかられ", "連絡帳", "れんらくちょう", "連絡がきた", "連絡が来", "れんらくがきた", "電話", "でんわ", "呼び出し", "よびだし", "学校から", "先生から", "せんせいから", "先生に言われ", "せんせいにいわれ"],
+        say: [
+          { text: "教えてくれてありがとう", basis: ["D"] },
+          { text: "先生にどう言われたか、教えてくれる？", basis: ["A"] },
+          { text: "明日、先生に言う？ 連絡帳に書く？ 今は決めなくていいよ", basis: ["C", "G", "H"] }
+        ],
+        avoid: [
+          { text: "なんで先生の言うことを聞かないの", why: "学校で注意されたあとに家でも責められると、家が休める場所ではなくなってしまうことがあります。", instead: "そうだったんだね。何があったか教えて" }
+        ],
+        goal: "まず、何があったかを本人から1つ聞く。くわしいことは連絡帳や電話で担任にも確かめ、本人を問いつめない。",
+        basis: ["A", "C", "D", "G", "H"]
+      },
+      { id: "s_silent", title: "学校のことを話さない",
+        keywords: ["話さない", "はなさない", "話してくれない", "黙っ", "だまって", "学校のこと", "何も言わない", "なにもいわない", "しゃべらない", "教えてくれない", "おしえてくれない", "何があった", "なにがあった", "黙る"],
+        say: [
+          { text: "今日の給食、何だった？", basis: ["A"] },
+          { text: "話したくなったら聞くね", basis: ["H", "G"] },
+          { text: "おつかれさま。おやつ食べる？", basis: ["H"] }
+        ],
+        avoid: [
+          { text: "なんで何も言わないの？", why: "問いつめられると、答えを探すだけで疲れてしまうことがあります。話さない時期があることもあります。", instead: "話したくなったら、いつでも聞くよ" }
+        ],
+        goal: "答えやすい質問（給食・時間割 など）を1つだけする。",
+        basis: ["A", "G", "H"]
+      }
+    ]},
+    { group: "切りかえのこと", scenes: [
+      { id: "s_stubborn", title: "別のことを勧めても「やらない」と言う・自分の理由を話してくる",
+        keywords: ["やらない", "やりたくない", "いやだ", "嫌だ", "意地", "言い返", "いいかえ", "反抗", "はんこう", "勧め", "すすめ", "頑固", "がんこ", "言うことを聞", "いうことをき", "聞かない", "きかない"],
+        say: [
+          { text: "今はやりたくないんだね。あとでにする？ 別のにする？", basis: ["C", "H"] },
+          { text: "無理にとは言わないよ。やってみたくなったら教えて", basis: ["H", "G"] },
+          { text: "最初の1つだけ 試してみる？ やめてもいいよ", basis: ["A", "G", "H"] }
+        ],
+        avoid: [
+          { text: "いいからやりなさい（手を引いて連れていく など力ずくで動かす）", why: "強制です。「やらない」は「自分で決めたい」気持ちの表れのこともあり、押されるほど引きにくくなることがあります。", instead: "やるかどうかは、あなたが決めていいよ。決めたら教えて" },
+          { text: "大人ぶった言い方しないの", why: "自分の考えを言葉にできた所を否定されたと感じ、次は何も言わずに黙ることがあります。", instead: "そう考えたんだね。よかったら考えを教えて" }
+        ],
+        goal: "勧めるのは1回だけにして、あとは本人の返事を待つ。",
+        basis: ["A", "C", "G", "H"]
+      },
+      { id: "s_gamestop", title: "ゲームをやめる時間になっても切りかえられない",
+        keywords: ["ゲーム", "げーむ", "やめない", "やめられない", "ゲームが終わらない", "ロブロックス", "ろぶろっくす", "切りかえ", "きりかえ", "切り替え", "テレビ", "てれび", "動画", "どうが", "スマホ", "すまほ", "ユーチューブ", "youtube"],
+        say: [
+          { text: "あと10分でごはんだよ。終わる所を決めておいてね", basis: ["B"] },
+          { text: "今のラウンドが終わったら？ 次のステージで？", basis: ["C", "B"] },
+          { text: "終わりにしたね。続きは明日できるよ", basis: ["D", "G"] }
+        ],
+        avoid: [
+          { text: "今すぐやめなさい！（予告なしに電源を切る）", why: "強制です。予告なしに止められると、途中までの頑張りが消えたように感じることがあります。", instead: "あと10分で終わりだよ。今のラウンドで終わりにする？" }
+        ],
+        goal: "やめる時間の前に、1回だけ予告する。",
+        basis: ["B", "C", "D", "G"]
+      },
+      { id: "s_plan", title: "予定が急に変わった・なくなった",
+        keywords: ["急な", "急に予定", "変更", "へんこう", "中止", "ちゅうし", "延期", "えんき", "キャンセル", "きゃんせる", "なくなった", "変わった", "かわった", "雨で", "いつもと違", "いつもとちが", "予定が変", "予定がかわ", "予定が急", "予定が中止", "予定がなく", "よていがかわ", "よていがへん"],
+        say: [
+          { text: "予定が変わったよ。今日の公園はなしになったよ", basis: ["B"] },
+          { text: "代わりに、図書館と家でゲーム、どっちがいい？", basis: ["C"] },
+          { text: "急に変わるの、いやだったかな？", basis: ["H"] }
+        ],
+        avoid: [
+          { text: "しょうがないでしょ、それくらい我慢して", why: "予定が変わることは、本人にとって大きな負担のことがあります。気持ちを分かってもらえないと感じることがあります。", instead: "急に変わったね。代わりに何をするか一緒に決めよう" }
+        ],
+        goal: "「雨なら図書館に行くよ」のように、変わる条件と代わりの予定を前もって伝えておく。",
+        basis: ["B", "C", "H"]
+      }
+    ]},
+    { group: "気持ちのこと", scenes: [
+      { id: "s_lose", title: "負けたり失敗したりして、強く怒る・落ち込む",
+        keywords: ["負け", "まけ", "失敗", "しっぱい", "悔し", "くやし", "落ち込", "おちこ", "諦め", "あきらめ", "すぐやめ", "泣く", "泣い"],
+        say: [
+          { text: "くやしかったのかな？", basis: ["H"] },
+          { text: "少し離れて休む？ このまま続ける？", basis: ["C", "G"] },
+          { text: "あの難しい所まで行ったんだね", basis: ["D"] }
+        ],
+        avoid: [
+          { text: "考えすぎだよ", why: "気持ちを小さく扱われたと感じることがあります。", instead: "くやしかったんだね。少し離れて休もうか" },
+          { text: "そんなことで怒らないの", why: "本人にとっては「そんなこと」ではないことがあり、気持ちを分かってもらえないと感じることがあります。", instead: "落ち着いたら、何があったか教えてね" }
+        ],
+        goal: "落ち着いた後に、何があったかを1つだけ聞く（話さなくてもよい）。",
+        basis: ["C", "D", "G", "H"]
+      },
+      { id: "s_angry", title: "急に怒って、物に当たる・大声を出す",
+        keywords: ["怒って", "怒る", "怒り", "おこって", "おこる", "怒りっぽ", "おこりっぽ", "キレる", "キレて", "ブチギレ", "ぶちぎれ", "かんしゃく", "癇癪", "物に当たる", "ものにあたる", "投げ", "なげる", "叩く", "たたく", "蹴る", "蹴っ", "大声", "おおごえ", "暴れ", "あばれ", "パニック", "ぱにっく", "殴る", "なぐる", "怒鳴", "どなる", "叫ぶ", "さけぶ", "壊す", "こわす", "いらいら", "イライラ", "頭をぶつけ", "あたまをぶつけ", "キレや", "キレた", "きれる", "きれて", "きれた", "きれや", "叫ん", "殴っ"],
+        say: [
+          { text: "けがしないように、物をどけるね。ここにいるよ", basis: ["H", "G"] },
+          { text: "ひとりで静かな部屋にいる？ ここにいる？", basis: ["C", "H"] },
+          { text: "今は静かだね。ここにいるよ", basis: ["D"] }
+        ],
+        avoid: [
+          { text: "「やめなさい！」と大声で叱る・力で押さえつける", why: "強制です。大きな声や力で止めると、気持ちがさらに高ぶることがあります。", instead: "物をどけるね。落ち着くまで待つね" }
+        ],
+        goal: "けがをしそう・人や自分を傷つけそうなときは、まず物と人を離して安全を先にする（けががあれば医療機関へ。急ぐときは119）。落ち着いた後に、きっかけを1つだけ一緒に振り返る。続くときは主治医に相談する。",
+        basis: ["C", "D", "G", "H"]
+      },
+      { id: "s_anxious", title: "不安で動けない・同じことを何度も聞く",
+        keywords: ["不安", "ふあん", "心配", "しんぱい", "こわい", "何度も", "なんども", "同じこと", "おなじこと", "動けない", "うごけない", "そわそわ", "どきどき", "ドキドキ", "固まる", "かたまる", "固まっ", "怖い"],
+        say: [
+          { text: "次に何があるか、紙に書いておこうか", basis: ["B"] },
+          { text: "心配なのは、時間？ 場所？ 人？", basis: ["C", "H"] },
+          { text: "さっきと同じで、3時に出るよ", basis: ["B"] }
+        ],
+        avoid: [
+          { text: "さっきも言ったでしょ", why: "何度も聞くのは、確かめて安心したい気持ちのことがあります。突き放されると、不安が大きくなることがあります。", instead: "3時に出るよ。紙にも書いておくね" }
+        ],
+        goal: "予定を紙やメモに書いて、本人が自分で見られるようにする。不安が強くて毎日の生活に困りが続くときは、主治医に相談する。",
+        basis: ["A", "B", "C", "H"]
+      },
+      { id: "s_sensory", title: "音・におい・人混みでつらそう",
+        keywords: ["物音", "ものおと", "大きな音", "おおきなおと", "音が", "音で", "うるさ", "におい", "匂い", "臭い", "人混み", "人ごみ", "ひとごみ", "人が多", "ひとがおお", "混雑", "こんざつ", "まぶし", "眩し", "服のタグ", "チクチク", "ちくちく", "感覚過敏", "かんかくかびん", "耳をふさ", "みみをふさ", "イヤーマフ", "さわがし", "騒が", "ざわざわ", "チャイム", "掃除機", "そうじき", "花火", "はなび", "雷が", "かみなり"],
+        say: [
+          { text: "いやな音は、耳をふさいでいいよ", basis: ["H"] },
+          { text: "静かな所に移る？", basis: ["C", "G"] },
+          { text: "においや服がいやなときも、言ってね", basis: ["H"] }
+        ],
+        avoid: [
+          { text: "これくらい我慢しなさい", why: "本人にとっては本当に強い刺激のことがあります。我慢を求められると、つらさを言わなくなることがあります。", instead: "音、大きいね。耳をふさぐ？ 外に出る？" }
+        ],
+        goal: "つらい物（音・におい・場所・服の感触）を1つ教えてもらい、次に使える工夫（耳栓・イヤーマフ など）を一緒に考える。",
+        basis: ["C", "G", "H"]
+      }
+    ]},
+    { group: "外出・家族・ネット", scenes: [
+      { id: "s_outing", title: "外出先で「帰りたい」と言う",
+        keywords: ["外出", "がいしゅつ", "出かけ", "でかけ", "帰りたい", "かえりたい", "買い物", "かいもの", "お店", "おみせ", "スーパー", "すーぱー", "ショッピング", "電車", "でんしゃ", "旅行", "りょこう", "親戚", "しんせき"],
+        say: [
+          { text: "あと10分で帰るよ", basis: ["B"] },
+          { text: "少し休んでから決めよう。座る？", basis: ["C", "H"] },
+          { text: "ここまで一緒に来たね。ありがとう", basis: ["D"] }
+        ],
+        avoid: [
+          { text: "せっかく来たのに、わがまま言わないの", why: "疲れや刺激で限界が近いことがあります。「わがまま」と言われると、次から出かけるのを嫌がることがあります。", instead: "疲れたかな。あと10分で帰ろう" }
+        ],
+        goal: "出かける前に、どこに行って何時に帰るかを伝えておく。",
+        basis: ["B", "C", "D", "H"]
+      },
+      { id: "s_sibling", title: "きょうだいや家族とけんかになる",
+        keywords: ["きょうだい", "兄弟", "姉妹", "お兄", "おにい", "お姉", "おねえ", "おとうと", "いもうと", "家族", "かぞく", "取り合い", "とりあい", "ずるい", "弟と", "妹と", "兄と", "姉と", "兄弟げんか", "きょうだいげんか", "兄弟喧嘩", "弟を", "妹を", "兄を", "姉を", "弟に", "妹に", "兄に", "姉に", "弟とけん", "妹とけん", "兄とけん", "姉とけん", "おとうととけん", "いもうととけん"],
+        say: [
+          { text: "別々の部屋に行こう。5分したら話を聞くね", basis: ["G", "B"] },
+          { text: "何がいやだったか、一人ずつ聞くね", basis: ["A"] },
+          { text: "使う順番を、紙に書いて決めようか", basis: ["B", "C"] }
+        ],
+        avoid: [
+          { text: "お兄ちゃん（お姉ちゃん）なんだから我慢しなさい", why: "立場で決めつけられると、気持ちを聞いてもらえないと感じることがあります。", instead: "何がいやだった？ 一言でいいよ" }
+        ],
+        goal: "けがをしそうなときは、先に間に入って離す。けんかの後、それぞれの話を別々に聞く。",
+        basis: ["A", "B", "C", "G"]
+      },
+      { id: "s_online", title: "ゲームのチャットや課金で心配なことがある・会おうと誘われた",
+        keywords: ["課金", "かきん", "チャット", "ちゃっと", "ネット", "ねっと", "オンライン", "おんらいん", "知らない人", "しらないひと", "フレンド", "ふれんど", "ロバックス", "robux", "お金", "おかね", "個人情報", "詐欺", "ギフトカード", "プリペイド", "クレジット", "勝手に買", "かってにか", "メッセージ", "しつこい", "会おう", "あおうって", "ゲーム課金", "ゲームで課金", "ゲームの課金", "ゲームに課金", "げーむかきん"],
+        say: [
+          { text: "知らない人から話しかけられたら教えてね。怒らないよ", basis: ["G", "H"] },
+          { text: "何か買う前に、ひとこと教えてね。一緒に決めよう", basis: ["A", "C"] },
+          { text: "このゲームのこと、教えてくれる？", basis: ["F"] }
+        ],
+        avoid: [
+          { text: "ネットは危ないから全部禁止", why: "強制です。いきなり全部止めると、困ったことがあっても隠すようになることがあります。", instead: "知らない人のこと、お金のこと、いやな言葉。どれもすぐ教えてね" },
+          { text: "だから言ったでしょ、なんでそんなことしたの", why: "打ち明けて責められると、次から隠すようになることがあります。", instead: "話してくれてありがとう。一緒に確かめよう" }
+        ],
+        goal: "ゲームの課金とチャットの設定を本人と一緒に確かめ、名前・学校・住所は教えない約束をする。お金のトラブルは消費者ホットライン（188）へ。会おうと誘われた・おどされたときは、お住まいの都道府県警察の少年相談窓口か、警察相談専用電話（#9110。受付は平日の昼が中心）へ。会う約束があるなど危ないときは、すぐ110。夜や休日は、24時間子供SOSダイヤル（0120-0-78310）もある。",
+        basis: ["A", "C", "F", "G", "H"]
+      }
+    ]}
+  ],
+
+  // ───────── 親の面：よくある悩みの考え方（グループごとに3つまで） ─────────
+  // 3つの欄（think：一般的な考え方／home：家でできる小さなこと／doctor：先生に確かめるとよいこと）。
+  // 答えは断定しない。必ず doctor で終える。
+  worryGroups: [
+    { group: "続けること・やめること", worries: [
+      { id: "w_quit", title: "やめてしまうのは「逃げ癖」になる？",
+        think: "やめる理由には、疲れた・先が見えない・苦手な音や人がいる、などいろいろあり、やめたこと＝逃げ癖とは限らない、という見方があります。離れても戻ってこられた経験が、次に挑戦する力になることもあります。",
+        home: [ "やめた後に責めず「またやりたくなったら言ってね」と戻る道を残す", "やめる前に「どこまでならやれそう？」と小さく区切ってみる" ],
+        doctor: [ "やめる場面で、どこまで待ち、どこから声をかけるとよいか", "本人がやめやすい場面に共通点がありそうか" ],
+        basis: ["A", "G", "H"] },
+      { id: "w_game", title: "ゲームに長く熱中するのが心配",
+        think: "好きなことに深く集中できるのは、本人の強みにもなります。一方で、寝る時間やごはんへの切りかえが難しい子もいます。時間の長さだけで決めず、生活のほかの部分（寝る・食べる・学校）に困りが出ているかも合わせて見る、という見方もあります。どう考えるかは主治医と相談してください。このアプリではゲームの時間を制限しません。",
+        home: [ "やめる時間の前に予告し、区切る所を本人と先に決める", "ゲームの中身を本人に教えてもらい、得意な話題として聞く" ],
+        doctor: [ "家でのゲームの時間の決め方を、本人に合わせてどう考えるとよいか", "寝る時間との兼ね合いをどう考えるとよいか" ],
+        basis: ["B", "C", "F"] }
+    ]},
+    { group: "人とのこと", worries: [
+      { id: "w_connect", title: "人とのつながりをどう作る？",
+        think: "つながりは人数より「安心できる相手が1人いること」から始まることもあります。本人の得意なことを通した関わり（教える・一緒に遊ぶ）は入り口になりやすい一方、進む早さは本人ごとに違います。",
+        home: [ "お願いカードで、本人の得意に頼ってみる", "「教えてもらって助かった」を家族の中で言葉にする", "つながりの段階は本人が選んで進む。親からは急かさない" ],
+        doctor: [ "学校や放課後に、本人に合いそうな小さな集まりや場所があるか", "本人のペースでつながりを広げるとき、気をつけるとよいこと" ],
+        basis: ["A", "F", "H"] },
+      { id: "w_watched", title: "見られていると頑張れないときは？",
+        think: "人に見られていると緊張して力が出にくい子は少なくありません。見られていない場所でできたことも、本人の大事な「できた」として扱う、という考え方があります。",
+        home: [ "練習や挑戦を、ひとりでできる場所と時間を用意する", "「見ててあげる」より「終わったら教えてね」と声をかける" ],
+        doctor: [ "発表や行事など人前での活動で、学校にお願いできる配慮があるか", "本人の緊張について、家でどう話を聞くとよいか" ],
+        basis: ["C", "D", "H"] }
+    ]},
+    { group: "変わること", worries: [
+      { id: "w_change", title: "クラス替えや進級の前に、何をしておく？",
+        think: "先に分かっていることを伝えておくと、変化の負担が軽くなる子もいます。変わる前後は、家ではいつもどおりの流れを保つと安心につながりやすいです。",
+        home: [ "分かっていることを、紙やメモの見える形にする", "新しい教室を前もって見られるか、学校に聞いてみる", "話さない日や元気がない日があっても責めず、家での安心を優先する" ],
+        doctor: [ "変化の前後に、家と学校でどう情報を共有するとよいか", "変化の前後に、どんな様子があれば相談するとよいか" ],
+        basis: ["A", "B", "G", "H"] }
+    ]}
+  ]
+};
+
+</script>
+<script>
+/* 親子できたこと ― アプリ本体（文言は data.js。ここは通常さわらない） */
+(function () {
+  "use strict";
+
+  var D = window.APP_DATA;
+  var KEY = "oyako-dekita-v2";
+  var PAGE_SIZE = 3; // 1画面の選択は3つまで
+
+  // ───────── 保存（この端末の localStorage だけ） ─────────
+  function blank() {
+    return { records: [], goal: null, stages: { connect: 0, record: 0 }, card: null, helped: [], memos: [], customItems: [] };
+  }
+  var storageOK = true;
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return blank();
+      var s = JSON.parse(raw);
+      var b = blank();
+      for (var k in b) if (!(k in s)) s[k] = b[k];
+      return s;
+    } catch (e) { storageOK = false; return blank(); }
+  }
+  var S = load();
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; }
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // ───────── 小さな道具 ─────────
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function md(iso) { var d = new Date(iso); return (d.getMonth() + 1) + "/" + d.getDate(); }
+  function inLastWeek(iso) { return (Date.now() - new Date(iso).getTime()) <= 7 * 24 * 3600 * 1000; }
+  function btn(label, act, arg, cls) {
+    return '<button type="button" class="btn ' + (cls || "") + '" data-act="' + act + '"' +
+      (arg != null ? ' data-arg="' + esc(arg) + '"' : "") + ">" + label + "</button>";
+  }
+  function link(label, hash, cls) {
+    return '<a class="btn ' + (cls || "") + '" href="' + hash + '">' + label + "</a>";
+  }
+  function back(hash, label) {
+    return '<a class="back" href="' + hash + '">← ' + (label || "もどる") + "</a>";
+  }
+  function basisTags(list) {
+    if (!list || !list.length) return "";
+    return '<span class="basis">土台：' + list.map(function (k) { return esc(D.basisNames[k] || k); }).join("・") + "</span>";
+  }
+  function notice() { return '<p class="notice">' + esc(D.notice) + "</p>"; }
+
+  // 3つずつ見せる（4つ以上は「ほかを見る」）
+  var pages = {};
+  function paged(key, list, renderOne) {
+    var p = pages[key] || 0;
+    var n = Math.ceil(list.length / PAGE_SIZE);
+    if (p >= n) p = 0;
+    var html = list.slice(p * PAGE_SIZE, p * PAGE_SIZE + PAGE_SIZE).map(renderOne).join("");
+    if (n > 1) html += '<button type="button" class="more" data-act="page" data-arg="' + esc(key) + '">ほかを見る（' + (p + 1) + "/" + n + "）</button>";
+    return html;
+  }
+
+  // 項目＝最初から入っている物＋本人が足した物（この端末の中だけ）
+  function catItems(c) {
+    return c.items.concat(S.customItems.filter(function (x) { return x.catId === c.id; }));
+  }
+  function findItem(catId, itemId) {
+    var c = D.recordCategories.filter(function (x) { return x.id === catId; })[0];
+    if (!c) return null;
+    return { cat: c, item: catItems(c).filter(function (x) { return x.id === itemId; })[0] };
+  }
+  function sharedRecent() {
+    return S.records.filter(function (r) { return r.shared && inLastWeek(r.date); });
+  }
+  function helpedRecent() { return S.helped.filter(function (h) { return inLastWeek(h.date); }); }
+  function allScenes() {
+    var out = []; D.sceneGroups.forEach(function (g) { out = out.concat(g.scenes); }); return out;
+  }
+  function allWorries() {
+    var out = []; D.worryGroups.forEach(function (g) { out = out.concat(g.worries); }); return out;
+  }
+  function cardById(id) { return D.cards.filter(function (c) { return c.id === id; })[0]; }
+
+  // ───────── 画面 ─────────
+  var V = {};
+
+  // はじめ
+  V.home = function () {
+    return '<main class="face face-home">' +
+      '<h1>できたこと</h1>' +
+      '<p class="lead">だれが つかう？</p>' +
+      '<div class="stack">' +
+        link("じぶん<small>できたことを のこす</small>", "#/c", "big kid") +
+        link("おうちの人<small>声かけ・受診メモ・悩みの考え方</small>", "#/p", "big parent") +
+        link("いっしょに<small>見せてくれた できたこと・おねがいカード</small>", "#/t", "big both") +
+      "</div>" +
+      '<p class="foot"><a href="#/about">このアプリについて・記録を消す</a></p>' +
+      notice() + "</main>";
+  };
+
+  V.about = function () {
+    return '<main class="face">' + back("#/") +
+      "<h1>このアプリについて</h1>" +
+      '<div class="card"><p>子どもが「昨日の自分より少しできた」「得意で家族の役に立った」を残し、親がその場で使える声かけと、通院のメモを持てるようにする道具です。</p>' +
+      "<p>記録はこの端末の中だけに保存されます。インターネットには送りません。別の端末とは同期しません。</p>" +
+      "<p>「じぶん」の記録は、本人が「かぞくに 見せる」を選んだものだけが「おうちの人」「いっしょに」に出ます。</p></div>" +
+      notice() +
+      '<h2>記録を全部消す</h2>' +
+      '<p class="sub">できたこと・助かったこと・めあて・段階・受診メモが、すべて消えます。元には戻せません。</p>' +
+      btn("記録を全部消す", "askWipe", null, "quiet") + "</main>";
+  };
+
+  // ── 子どもの面 ──
+  function kidTabs(cur) {
+    var t = [["#/c", "のこす", "rec"], ["#/c/look", "ふりかえる", "look"], ["#/c/conn", "つながり", "conn"]];
+    return '<nav class="tabs">' + t.map(function (x) {
+      return '<a href="' + x[0] + '"' + (x[2] === cur ? ' class="on" aria-current="page"' : "") + ">" + x[1] + "</a>";
+    }).join("") + "</nav>";
+  }
+  function kidHead(cur) {
+    return back("#/", "はじめに もどる") + '<h1 class="kid-title">じぶん</h1>' +
+      '<p class="sub">ここは きみだけの ばしょ。「かぞくに 見せる」を えらんだ もの いがいは、おうちの人の 画面に 出ないよ。</p>' + kidTabs(cur);
+  }
+
+  V.c = function () {
+    var g = S.goal ? '<p class="goal-now">いまの めあて：' + esc(S.goal.text) + "</p>" : "";
+    return '<main class="face face-kid">' + kidHead("rec") +
+      "<h2>きょう できたこと</h2>" + g +
+      '<div class="stack">' + paged("cats", D.recordCategories, function (c) {
+        return link(esc(c.label), "#/c/cat/" + encodeURIComponent(c.id), "big kid");
+      }) + "</div></main>";
+  };
+
+  V.c_cat = function (catId) {
+    var c = D.recordCategories.filter(function (x) { return x.id === catId; })[0];
+    if (!c) return V.c();
+    return '<main class="face face-kid">' + back("#/c") +
+      "<h2>" + esc(c.label) + "で できたこと</h2>" +
+      '<div class="stack">' + paged("items_" + c.id, catItems(c), function (it) {
+        if (it.catId) { // 本人が足した項目：「けす」で消せる
+          return '<div class="item-row">' + btn(esc(it.label), "record", c.id + "|" + it.id, "big kid") +
+            '<button type="button" class="tiny" data-act="itemDel" data-arg="' + esc(it.id) + '">けす</button></div>';
+        }
+        return btn(esc(it.label), "record", c.id + "|" + it.id, "big kid");
+      }) + "</div>" +
+      link("じぶんで ことばを たす", "#/c/cat/" + encodeURIComponent(c.id) + "/new", "kid-plain") + "</main>";
+  };
+
+  V.c_new = function (catId) {
+    var c = D.recordCategories.filter(function (x) { return x.id === catId; })[0];
+    if (!c) return V.c();
+    return '<main class="face face-kid">' + back("#/c/cat/" + encodeURIComponent(c.id)) +
+      "<h2>きょう できたことを かく</h2>" +
+      '<p class="sub">ひとことで いいよ。のこすと、つぎからも えらべる。これは じぶんだけの きろく。</p>' +
+      '<form class="memo-form" data-form="item" data-cat="' + esc(c.id) + '">' +
+      '<label for="itemIn">できたこと</label>' +
+      '<input id="itemIn" type="text" maxlength="40" autocomplete="off" placeholder="なまえは かかなくて だいじょうぶ">' +
+      btn("のこす", "itemAdd", c.id, "big kid") + "</form></main>";
+  };
+
+  V.c_done = function (recId) {
+    var r = S.records.filter(function (x) { return x.id === recId; })[0];
+    if (!r) return V.c();
+    var first = S.records.filter(function (x) { return x.itemId === r.itemId; })[0].id === r.id;
+    var share = r.shared
+      ? '<p class="sub">かぞくに 見せる ことに したよ。やめるときは「ふりかえる」から かえられるよ。</p>'
+      : '<p class="sub">これは じぶんだけの きろく。だれにも 見せなくて いいよ。</p>';
+    return '<main class="face face-kid">' +
+      '<div class="card done"><p class="big-text">のこしたよ</p>' +
+      "<p>" + esc(r.catLabel) + "：" + esc(r.label) + "</p>" +
+      (first ? '<p class="first">はじめての できた</p>' : "") + "</div>" + share +
+      '<div class="stack">' +
+        (r.shared ? "" : btn("かぞくにも 見せる", "shareOn", r.id, "kid")) +
+        link("おわり", "#/c", "kid-plain") +
+      "</div></main>";
+  };
+
+  V.c_look = function () {
+    var goal = S.goal
+      ? "<p>いまの めあて：<strong>" + esc(S.goal.text) + "</strong></p>"
+      : '<p class="sub">めあては まだ ないよ。なくても だいじょうぶ。</p>';
+    var seen = {}, firsts = [];
+    S.records.forEach(function (r) { if (!seen[r.itemId]) { seen[r.itemId] = 1; firsts.push(r); } });
+    firsts = firsts.slice().reverse();
+    var recent = S.records.slice(-10).reverse();
+    var li = function (r) {
+      return "<li><span class=\"date\">" + md(r.date) + "</span>" + esc(r.label) +
+        (r.shared ? ' <span class="tag">見せている</span>' : "") + "</li>";
+    };
+    return '<main class="face face-kid">' + kidHead("look") +
+      "<h2>めあて</h2>" + goal +
+      '<div class="row">' + link(S.goal ? "めあてを かえる" : "めあてを えらぶ", "#/c/goal", "kid") +
+        (S.goal ? btn("めあてを なしにする", "goalClear", null, "kid-plain") : "") + "</div>" +
+      "<h2>まえの じぶんに なかった「はじめて」</h2>" +
+      (firsts.length ? '<ul class="list">' + firsts.map(li).join("") + "</ul>"
+        : '<p class="sub">のこすと、ここに たまっていくよ。</p>') +
+      "<h2>さいきんの できた</h2>" +
+      (recent.length ? '<ul class="list">' + recent.map(li).join("") + "</ul>" +
+        link("見せる・見せないを かえる", "#/c/share", "kid-plain")
+        : '<p class="sub">まだ ないよ。</p>') +
+      "</main>";
+  };
+
+  V.c_goal = function () {
+    var sets = D.goalSets;
+    var p = (pages.goal || 0) % sets.length;
+    var set = sets[p].slice(0, 3);
+    return '<main class="face face-kid">' + back("#/c/look") +
+      "<h2>めあてを えらぶ</h2><p class=\"sub\">えらんでも、えらばなくても いいよ。いつでも かえられる。</p>" +
+      '<div class="stack">' + set.map(function (t) { return btn(esc(t), "goalSet", t, "big kid"); }).join("") + "</div>" +
+      (sets.length > 1 ? '<button type="button" class="more" data-act="page" data-arg="goal">ほかの めあて</button>' : "") +
+      "</main>";
+  };
+
+  V.c_share = function () {
+    var list = S.records.slice().reverse();
+    return '<main class="face face-kid">' + back("#/c/look") +
+      "<h2>見せる・見せないを かえる</h2>" +
+      '<p class="sub">「じぶんだけ」が ふつう。見せたい ものだけ かえてね。</p>' +
+      '<div class="stack">' + paged("share", list, function (r) {
+        return '<div class="toggle-row"><span><span class="date">' + md(r.date) + "</span>" + esc(r.label) + "</span>" +
+          btn(r.shared ? "かぞくに 見せている" : "じぶんだけ", "shareToggle", r.id, r.shared ? "kid on" : "kid-plain") + "</div>";
+      }) + "</div></main>";
+  };
+
+  V.c_conn = function () {
+    return '<main class="face face-kid">' + kidHead("conn") +
+      '<p class="sub">すすむのも もどるのも、きみが きめる。いまの ままでも いいよ。</p>' +
+      '<div class="stack">' +
+        link("あそぶ・おしえる", "#/c/stage/connect", "big kid") +
+        link("ろくが", "#/c/stage/record", "big kid") +
+      "</div></main>";
+  };
+
+  V.c_stage = function (track) {
+    var list = track === "record" ? D.recordStages : D.connectStages;
+    var cur = Math.min(S.stages[track] || 0, list.length - 1);
+    var title = track === "record" ? "ろくが" : "あそぶ・おしえる";
+    var steps = list.map(function (s, i) {
+      return '<li class="' + (i === cur ? "now" : "") + '"><strong>' + esc(s.label) + "</strong>" +
+        (i === cur ? ' <span class="tag">いま ここ</span>' : "") +
+        '<span class="note">' + esc(s.note) + "</span></li>";
+    }).join("");
+    return '<main class="face face-kid">' + back("#/c/conn") +
+      "<h2>" + title + "</h2>" +
+      '<ol class="steps">' + steps + "</ol>" +
+      '<p class="sub">すすむのも もどるのも、きみが きめる。いまの ままでも いいよ。</p>' +
+      '<div class="row">' +
+        (cur < list.length - 1 ? btn("つぎへ すすむ", "stage", track + "|1", "kid") : "") +
+        (cur > 0 ? btn("まえに もどる", "stage", track + "|-1", "kid-plain") : "") +
+      "</div></main>";
+  };
+
+  // ── 親の面 ──
+  function sharedListHTML() {
+    var recs = sharedRecent(), hp = helpedRecent();
+    if (!recs.length && !hp.length) return '<p class="sub">本人が「かぞくに 見せる」を選んだ記録と「助かった」が、ここに出ます。</p>';
+    var html = '<ul class="list">';
+    recs.slice().reverse().forEach(function (r) {
+      html += '<li><span class="date">' + md(r.date) + "</span>" + esc(r.catLabel) + "：" + esc(r.label) +
+        (r.phrase ? '<span class="note">ひとこと：' + esc(r.phrase) + "</span>" : "") + "</li>";
+    });
+    hp.slice().reverse().forEach(function (h) {
+      html += '<li><span class="date">' + md(h.date) + "</span>助かった：" + esc(h.title) +
+        '<span class="note">' + esc(h.phrase) + "</span></li>";
+    });
+    return html + "</ul>";
+  }
+
+  V.p = function () {
+    findQuery = ""; pages.find = 0;
+    return '<main class="face face-parent">' + back("#/", "はじめに もどる") +
+      "<h1>おうちの人</h1>" + notice() +
+      '<p class="sub">「じぶん」の画面は本人だけの場所です。開かない約束にしておくと、本人の安心につながりやすくなります。</p>' +
+      "<h2>この1週間に見せてくれた できたこと</h2>" + sharedListHTML() +
+      '<div class="stack">' +
+        link("その場の声かけ<small>困った場面を選ぶ</small>", "#/p/scenes", "big parent") +
+        link("おねがい・つながり<small>お願いカード／つながりと録画の段階</small>", "#/p/ask", "big parent") +
+        link("通院と悩み<small>受診メモ／よくある悩みの考え方</small>", "#/p/clinic", "big parent") +
+      "</div></main>";
+  };
+
+  // 困りごとを文字で探す（端末の中だけで、場面の keywords と照らす。書いた文は保存しない）
+  var findQuery = "";
+  var sceneBack = "#/p/scenes";
+  function base(t) {
+    t = String(t || "");
+    if (t.normalize) t = t.normalize("NFKC");
+    return t.toLowerCase().replace(/[\s、。，．,.!！?？「」『』（）()・]/g, "");
+  }
+  function toHira(t) { return t.replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
+  function norm(t) { return toHira(base(t)); }
+  var KATA = /[\u30a1-\u30f6]/;
+  function findScenes(q) {
+    var bq = base(q), nq = toHira(bq);
+    if (!nq) return [];
+    var grams = [];
+    for (var i = 0; i < nq.length - 1; i++) grams.push(nq.slice(i, i + 2));
+    var hits = [];
+    allScenes().forEach(function (s) {
+      var kw = 0;
+      (s.keywords || []).forEach(function (k) {
+        // カタカナを含む言葉はカタカナのまま照らす（「キレ」が「起きれ」に当たらないように）
+        if (KATA.test(k)) { var bk = base(k); if (bk && bq.indexOf(bk) >= 0) kw += bk.length; }
+        else { var nk = norm(k); if (nk && nq.indexOf(nk) >= 0) kw += nk.length; }
+      });
+      // 題名との重なり（ひらがなだけの2文字は、どの文にも出やすいので数えない）
+      var nt = norm(s.title), tb = 0;
+      grams.forEach(function (g) { if (!/^[\u3041-\u3096ー]+$/.test(g) && nt.indexOf(g) >= 0) tb += 0.5; });
+      var score = kw > 0 ? kw + tb : (tb >= 1.5 ? tb : 0);
+      if (score >= 1) hits.push({ s: s, score: score });
+    });
+    hits.sort(function (a, b) { return b.score - a.score; });
+    var top = hits.length ? hits[0].score : 0;
+    return hits.filter(function (h) { return h.score >= top * 0.4; }).map(function (h) { return h.s; });
+  }
+
+  V.p_scenes = function () {
+    sceneBack = "#/p/scenes";
+    var res = "";
+    if (findQuery) {
+      var hits = findScenes(findQuery);
+      res = '<h3>「' + esc(findQuery) + '」に近い場面</h3>' +
+        (hits.length
+          ? '<div class="stack">' + paged("find", hits, function (s) {
+              return link(esc(s.title), "#/p/scene/" + encodeURIComponent(s.id), "big parent left");
+            }) + "</div>"
+          : '<p class="sub">近い場面が見つかりませんでした。言葉を変えて探すか、下の分野から選んでください。先生に相談したいときは、受診メモに入れられます。</p>' +
+            btn("この困りごとを受診メモに入れる", "findToMemo", null, "parent"));
+    }
+    return '<main class="face face-parent">' + back("#/p") + "<h2>どんな場面？</h2>" +
+      '<form class="memo-form" data-form="find"><label for="findIn">困っていることを短く書いて探す（例：朝起きない、友だちとけんか）</label>' +
+      '<input id="findIn" type="text" maxlength="80" autocomplete="off" placeholder="名前は書かなくて大丈夫です" value="' + esc(findQuery) + '">' +
+      btn("近い場面を探す", "findScenes", null, "parent") + "</form>" + res +
+      "<h3>分野から選ぶ</h3>" +
+      '<div class="stack">' + paged("sceneGroups", D.sceneGroups.map(function (g, i) { return { g: g, i: i }; }), function (x) {
+        return link(esc(x.g.group), "#/p/scenes/" + x.i, "big parent");
+      }) + "</div></main>";
+  };
+
+  V.p_sceneList = function (gi) {
+    var g = D.sceneGroups[+gi];
+    if (!g) return V.p_scenes();
+    sceneBack = "#/p/scenes/" + gi;
+    return '<main class="face face-parent">' + back("#/p/scenes") + "<h2>" + esc(g.group) + "</h2>" +
+      '<div class="stack">' + paged("scenes_" + gi, g.scenes, function (s) {
+        return link(esc(s.title), "#/p/scene/" + encodeURIComponent(s.id), "big parent left");
+      }) + "</div></main>";
+  };
+
+  V.p_scene = function (id) {
+    var s = allScenes().filter(function (x) { return x.id === id; })[0];
+    if (!s) return V.p_scenes();
+    return '<main class="face face-parent">' + back(sceneBack) +
+      "<h2>" + esc(s.title) + "</h2>" +
+      '<h3>使える声かけ</h3><ul class="say">' + s.say.map(function (x) {
+        return "<li>「" + esc(x.text) + "」" + basisTags(x.basis) + "</li>";
+      }).join("") + "</ul>" +
+      '<h3>避けたい声かけ</h3><div class="avoid">' + s.avoid.map(function (a) {
+        return '<div class="avoid-item"><p class="avoid-text">「' + esc(a.text) + "」</p>" +
+          '<p><span class="k">なぜ</span>' + esc(a.why) + "</p>" +
+          '<p><span class="k">代わりに</span>「' + esc(a.instead) + "」</p></div>";
+      }).join("") + "</div>" +
+      '<h3>今日の小さな目標</h3><p class="card">' + esc(s.goal) + "</p>" +
+      "</main>";
+  };
+
+  V.p_ask = function () {
+    var c = S.card ? cardById(S.card.cardId) : null;
+    var now = c
+      ? '<div class="card"><p>いま出しているカード：<strong>' + esc(c.title) + "</strong></p>" +
+        '<p class="sub">' + (S.card.status === "accepted" ? "本人が「やってみる」を選びました。" : "「いっしょに」の画面で、本人が引き受けるかを選びます。") + "</p>" +
+        btn("このカードを取り下げる", "cardClear", null, "quiet") + "</div>"
+      : "";
+    return '<main class="face face-parent">' + back("#/p") + "<h2>おねがい・つながり</h2>" + now +
+      '<div class="stack">' +
+        link("お願いカードを出す", "#/p/cards", "big parent") +
+        link("つながりと録画の段階", "#/p/stages", "big parent") +
+      "</div></main>";
+  };
+
+  V.p_cards = function () {
+    return '<main class="face face-parent">' + back("#/p/ask") + "<h2>お願いカードを出す</h2>" +
+      '<p class="sub">本人の得意に関わる小さな頼みごとです。断っても何も減りません。</p>' +
+      '<div class="stack">' + paged("cards", D.cards, function (c) {
+        return link('<small class="tagline">' + esc(c.tag) + "</small>" + esc(c.title), "#/p/card/" + encodeURIComponent(c.id), "big parent left");
+      }) + "</div></main>";
+  };
+
+  V.p_card = function (id) {
+    var c = cardById(id);
+    if (!c) return V.p_cards();
+    return '<main class="face face-parent">' + back("#/p/cards") +
+      '<div class="card"><p class="sub">' + esc(c.tag) + '</p><p class="big-text">' + esc(c.title) + "</p><p>" + esc(c.detail) + "</p>" + basisTags(c.basis) + "</div>" +
+      '<p class="sub">出したら「いっしょに」の画面を本人と開きます。本人が「こんどにする」を選んでも、そのまま受け止めてください。</p>' +
+      '<div class="stack">' + btn("このカードを出す", "cardOffer", c.id, "parent") + "</div></main>";
+  };
+
+  V.p_stages = function () {
+    var ol = function (list) {
+      return '<ol class="steps">' + list.map(function (s) {
+        return "<li><strong>" + esc(s.label) + "</strong>" + basisTags(s.basis) + "</li>";
+      }).join("") + "</ol>";
+    };
+    return '<main class="face face-parent">' + back("#/p/ask") + "<h2>つながりと録画の段階</h2>" +
+      '<p class="sub">本人が自分で進む・戻るを選びます。アプリは自動で進めず、進むよう促す通知も出しません。本人が今どの段階にいるかは、この画面には出しません。</p>' +
+      "<h3>あそぶ・おしえる</h3>" + ol(D.connectStages) +
+      '<p class="sub">' + esc(D.connectParentNote) + "</p>" +
+      "<h3>録画</h3>" + ol(D.recordStages) +
+      '<p class="sub">このアプリはロブロックスや動画サイトにつながらず、録画もしません。</p>' +
+      '<div class="card warn"><h3>家族だけに限定公開するとき（親が読む）</h3><ul>' +
+      D.recordingNotes.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>" +
+      "</main>";
+  };
+
+  V.p_clinic = function () {
+    return '<main class="face face-parent">' + back("#/p") + "<h2>通院と悩み</h2>" + notice() +
+      '<div class="stack">' +
+        link("受診メモ<small>先生に聞くことリスト</small>", "#/p/memo", "big parent") +
+        link("よくある悩みの考え方", "#/p/worries", "big parent") +
+      "</div></main>";
+  };
+
+  V.p_memo = function () {
+    var open = S.memos.filter(function (m) { return !m.asked; });
+    var done = S.memos.filter(function (m) { return m.asked; });
+    return '<main class="face face-parent">' + back("#/p/clinic") + "<h2>受診メモ</h2>" +
+      '<form class="memo-form" data-form="memo"><label for="memoIn">気になったことを1行で</label>' +
+      '<input id="memoIn" type="text" maxlength="120" autocomplete="off" placeholder="名前や薬の名前は書かなくて大丈夫です">' +
+      btn("メモする", "memoAdd", null, "parent") + "</form>" +
+      "<h3>先生に聞くことリスト</h3>" +
+      (open.length ? '<ul class="memo-list">' + open.map(function (m) {
+        return '<li><label class="check"><input type="checkbox" data-act="memoAsked" data-arg="' + m.id + '"> ' +
+          '<span><span class="date">' + md(m.date) + "</span>" + esc(m.text) + "</span></label>" +
+          '<button type="button" class="tiny" data-act="memoDel" data-arg="' + m.id + '">消す</button></li>';
+      }).join("") + "</ul>" : '<p class="sub">まだありません。</p>') +
+      "<h3>聞いたこと</h3>" +
+      (done.length ? '<ul class="memo-list">' + done.map(function (m) {
+        return '<li class="asked"><label class="check"><input type="checkbox" checked data-act="memoAsked" data-arg="' + m.id + '"> ' +
+          "<span>" + esc(m.text) + "</span></label>" +
+          '<div class="answer"><input type="text" maxlength="120" data-answer="' + m.id + '" value="' + esc(m.answer || "") + '" placeholder="先生の答えを1行で（名前や薬の名前は書かなくて大丈夫です）">' +
+          '<button type="button" class="tiny" data-act="memoAnswer" data-arg="' + m.id + '">残す</button></div></li>';
+      }).join("") + "</ul>" : '<p class="sub">聞いたものに印をつけると、ここに移ります。</p>') +
+      "<h3>家族に送る</h3>" +
+      '<p class="sub">「先生に聞くことリスト」を文にしてコピーします。LINE などに貼って送れます（アプリからは送りません）。</p>' +
+      btn("リストを文にしてコピー", "copyMemo", null, "parent") +
+      "</main>";
+  };
+
+  V.p_worries = function () {
+    return '<main class="face face-parent">' + back("#/p/clinic") + "<h2>よくある悩みの考え方</h2>" +
+      '<p class="sub">一般的な考え方です。答えは主治医の意見を優先してください。</p>' +
+      '<div class="stack">' + paged("worryGroups", D.worryGroups.map(function (g, i) { return { g: g, i: i }; }), function (x) {
+        return link(esc(x.g.group), "#/p/worries/" + x.i, "big parent");
+      }) + "</div></main>";
+  };
+
+  V.p_worryList = function (gi) {
+    var g = D.worryGroups[+gi];
+    if (!g) return V.p_worries();
+    return '<main class="face face-parent">' + back("#/p/worries") + "<h2>" + esc(g.group) + "</h2>" +
+      '<div class="stack">' + paged("worries_" + gi, g.worries, function (w) {
+        return link(esc(w.title), "#/p/worry/" + encodeURIComponent(w.id), "big parent left");
+      }) + "</div></main>";
+  };
+
+  V.p_worry = function (id) {
+    var w = allWorries().filter(function (x) { return x.id === id; })[0];
+    if (!w) return V.p_worries();
+    var gi = 0; D.worryGroups.forEach(function (g, i) { if (g.worries.indexOf(w) >= 0) gi = i; });
+    var ul = function (a) { return "<ul>" + a.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>"; };
+    return '<main class="face face-parent">' + back("#/p/worries/" + gi) +
+      "<h2>" + esc(w.title) + "</h2>" + notice() +
+      "<h3>一般的な考え方</h3><p>" + esc(w.think) + "</p>" +
+      "<h3>家でできる小さなこと</h3>" + ul(w.home) + basisTags(w.basis) +
+      '<h3>先生に確かめるとよいこと</h3><div class="card">' + ul(w.doctor) +
+      btn("受診メモに入れる", "worryToMemo", w.id, "parent") + "</div></main>";
+  };
+
+  // ── 一緒の面 ──
+  V.t = function () {
+    var c = S.card ? cardById(S.card.cardId) : null;
+    return '<main class="face face-both">' + back("#/", "はじめに もどる") +
+      "<h1>いっしょに</h1>" +
+      "<h2>この1週間に 見せてくれた できたこと</h2>" + sharedListHTML() +
+      '<div class="stack">' +
+        link("1つ ことばに する", "#/t/word", "big both") +
+        link("おねがいカード" + (c ? "<small>1まい 来ているよ</small>" : "<small>いまは ないよ</small>"), "#/t/card", "big both") +
+        link("家族に 送る文を つくる", "#/t/copy", "big both") +
+      "</div></main>";
+  };
+
+  V.t_word = function () {
+    var recs = S.records.filter(function (r) { return r.shared; }).slice().reverse();
+    var hp = S.helped.slice().reverse();
+    var items = recs.map(function (r) { return { kind: "r", o: r }; }).concat(hp.map(function (h) { return { kind: "h", o: h }; }));
+    return '<main class="face face-both">' + back("#/t") + "<h2>どれを ことばに する？</h2>" +
+      '<p class="sub">おうちの人が 1つ 言葉に します。こたえなくて だいじょうぶ。</p>' +
+      (items.length ? '<div class="stack">' + paged("word", items, function (x) {
+        var label = x.kind === "r" ? esc(x.o.label) : "助かった：" + esc(x.o.title);
+        return link('<small class="tagline">' + md(x.o.date) + "</small>" + label, "#/t/word/" + x.kind + "/" + x.o.id, "big both left");
+      }) + "</div>" : '<p class="sub">「じぶん」で「かぞくに 見せる」を えらんだ きろくが ここに 出ます。</p>') +
+      "</main>";
+  };
+
+  V.t_word2 = function (kind, id) {
+    var o = kind === "h" ? S.helped.filter(function (x) { return x.id === id; })[0] : S.records.filter(function (x) { return x.id === id && x.shared; })[0];
+    if (!o) return V.t_word();
+    var phrases = kind === "h" ? D.thanksPhrases : D.praisePhrases;
+    var label = kind === "h" ? "助かった：" + esc(o.title) : esc(o.catLabel) + "：" + esc(o.label);
+    return '<main class="face face-both">' + back("#/t/word") +
+      '<div class="card"><p class="sub">' + md(o.date) + '</p><p class="big-text">' + label + "</p>" +
+      (o.phrase ? '<p class="note">ひとこと：' + esc(o.phrase) + "</p>" : "") + "</div>" +
+      '<p class="sub">おうちの人が 言ってみる例です。言った ものを えらぶと のこります。</p>' +
+      '<div class="stack">' + phrases.slice(0, 3).map(function (t) {
+        return btn(esc(t), "phrase", kind + "|" + id + "|" + t, "both");
+      }).join("") + "</div></main>";
+  };
+
+  V.t_card = function () {
+    var c = S.card ? cardById(S.card.cardId) : null;
+    if (!c) {
+      return '<main class="face face-both">' + back("#/t") + "<h2>おねがいカード</h2>" +
+        '<p class="sub">いまは ありません。おうちの人の 画面から 出せます。</p></main>';
+    }
+    var head = '<div class="card"><p class="sub">' + esc(c.tag) + '</p><p class="big-text">' + esc(c.title) + "</p><p>" + esc(c.detail) + "</p></div>";
+    if (S.card.status === "accepted") {
+      return '<main class="face face-both">' + back("#/t") + "<h2>おねがいカード</h2>" + head +
+        '<p class="sub">おわったら、いっしょに「助かった」を のこそう。</p>' +
+        '<div class="stack">' + btn("おわった", "cardDone", null, "both") +
+        btn("やっぱり こんどに する", "cardLater", null, "both-plain") + "</div></main>";
+    }
+    return '<main class="face face-both">' + back("#/t") + "<h2>おねがいカード</h2>" + head +
+      '<p class="sub">ひきうけるかは きみが きめる。こんどに しても、なにも へらないよ。</p>' +
+      '<div class="stack">' + btn("やってみる", "cardAccept", null, "both") +
+      btn("こんどに する", "cardLater", null, "both-plain") + "</div></main>";
+  };
+
+  V.t_thanks = function () {
+    var c = S.card ? cardById(S.card.cardId) : null;
+    if (!c) return V.t();
+    return '<main class="face face-both">' + back("#/t/card") + "<h2>助かった を のこす</h2>" +
+      '<p class="big-text">' + esc(c.title) + "</p>" +
+      '<p class="sub">おうちの人が 言った ことばを えらびます。</p>' +
+      '<div class="stack">' + D.thanksPhrases.slice(0, 3).map(function (t) { return btn(esc(t), "thanks", t, "both"); }).join("") + "</div></main>";
+  };
+
+  function weekText() {
+    var recs = sharedRecent(), hp = helpedRecent();
+    var lines = ["この1週間の できたこと（本人が見せてくれたもの）"];
+    recs.forEach(function (r) { lines.push("・" + md(r.date) + " " + r.catLabel + "：" + r.label + (r.phrase ? "（ひとこと：" + r.phrase + "）" : "")); });
+    if (hp.length) {
+      lines.push("", "頼んで 助かったこと");
+      hp.forEach(function (h) { lines.push("・" + md(h.date) + " " + h.title + "（" + h.phrase + "）"); });
+    }
+    return { text: lines.join("\n"), empty: !recs.length && !hp.length };
+  }
+  function memoText() {
+    var open = S.memos.filter(function (m) { return !m.asked; });
+    var done = S.memos.filter(function (m) { return m.asked; });
+    var lines = ["先生に聞くことリスト"];
+    if (open.length) open.forEach(function (m) { lines.push("・" + m.text); }); else lines.push("（いまはありません）");
+    if (done.length) {
+      lines.push("", "聞いたこと");
+      done.forEach(function (m) { lines.push("・" + m.text + (m.answer ? " → 先生の答え：" + m.answer : "")); });
+    }
+    return lines.join("\n");
+  }
+
+  V.t_copy = function () {
+    var w = weekText();
+    return '<main class="face face-both">' + back("#/t") + "<h2>家族に 送る文</h2>" +
+      '<p class="sub">本人が「かぞくに 見せる」を選んだ記録と「助かった」だけが入ります。送る前に、本人に「送っても いい？」と聞くと安心です。アプリからは送りません。</p>' +
+      (w.empty ? '<p class="sub">見せてくれた記録が出ると、ここで文にできます。</p>'
+        : '<pre class="preview">' + esc(w.text) + "</pre>" + btn("文を コピーする", "copyWeek", null, "both")) +
+      "</main>";
+  };
+
+  // ───────── 道順 ─────────
+  function route() {
+    var h = decodeURIComponent((location.hash || "#/").slice(1));
+    var p = h.split("/").filter(Boolean);
+    if (!p.length) return V.home();
+    if (p[0] === "about") return V.about();
+    if (p[0] === "c") {
+      if (p[1] === "cat") return p[3] === "new" ? V.c_new(p[2]) : V.c_cat(p[2]);
+      if (p[1] === "done") return V.c_done(p[2]);
+      if (p[1] === "look") return V.c_look();
+      if (p[1] === "goal") return V.c_goal();
+      if (p[1] === "share") return V.c_share();
+      if (p[1] === "conn") return V.c_conn();
+      if (p[1] === "stage") return V.c_stage(p[2] === "record" ? "record" : "connect");
+      return V.c();
+    }
+    if (p[0] === "p") {
+      if (p[1] === "scenes") return p[2] != null ? V.p_sceneList(p[2]) : V.p_scenes();
+      if (p[1] === "scene") return V.p_scene(p[2]);
+      if (p[1] === "ask") return V.p_ask();
+      if (p[1] === "cards") return V.p_cards();
+      if (p[1] === "card") return V.p_card(p[2]);
+      if (p[1] === "stages") return V.p_stages();
+      if (p[1] === "clinic") return V.p_clinic();
+      if (p[1] === "memo") return V.p_memo();
+      if (p[1] === "worries") return p[2] != null ? V.p_worryList(p[2]) : V.p_worries();
+      if (p[1] === "worry") return V.p_worry(p[2]);
+      return V.p();
+    }
+    if (p[0] === "t") {
+      if (p[1] === "word") return p[2] ? V.t_word2(p[2], p[3]) : V.t_word();
+      if (p[1] === "card") return V.t_card();
+      if (p[1] === "thanks") return V.t_thanks();
+      if (p[1] === "copy") return V.t_copy();
+      return V.t();
+    }
+    return V.home();
+  }
+
+  var app = document.getElementById("app");
+  function render(keepScroll) {
+    app.innerHTML = route() + (storageOK ? "" : '<p class="notice">この端末では記録を保存できません（ブラウザの設定を確認してください）。</p>');
+    if (!keepScroll) window.scrollTo(0, 0);
+    var h = app.querySelector("h1, h2");
+    if (h && !keepScroll) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+  }
+  function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+
+  // ───────── やさしい確認・お知らせ（ブラウザの警告窓は使わない） ─────────
+  var dlg = document.getElementById("dlg");
+  function ask(text, yesLabel, onYes) {
+    dlg.innerHTML = '<div class="dlg-box" role="dialog" aria-modal="true"><p>' + esc(text) + "</p>" +
+      '<div class="row"><button type="button" class="btn quiet" id="dlgYes">' + esc(yesLabel) + "</button>" +
+      '<button type="button" class="btn parent" id="dlgNo">やめる</button></div></div>';
+    dlg.hidden = false;
+    document.getElementById("dlgNo").focus();
+    document.getElementById("dlgYes").onclick = function () { dlg.hidden = true; onYes(); };
+    document.getElementById("dlgNo").onclick = function () { dlg.hidden = true; };
+  }
+  function tell(text) {
+    dlg.innerHTML = '<div class="dlg-box" role="status"><p>' + esc(text) + '</p><div class="row"><button type="button" class="btn parent" id="dlgOk">とじる</button></div></div>';
+    dlg.hidden = false;
+    document.getElementById("dlgOk").focus();
+    document.getElementById("dlgOk").onclick = function () { dlg.hidden = true; };
+  }
+
+  function copy(text) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      tell(ok ? "コピーしました。LINE などに貼り付けられます。" : "コピーできませんでした。上の文を長押しして選んでください。");
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { tell("コピーしました。LINE などに貼り付けられます。"); }, fallback);
+    } else fallback();
+  }
+
+  // ───────── 操作 ─────────
+  var A = {
+    page: function (key) { pages[key] = (pages[key] || 0) + 1; render(true); },
+    record: function (arg) {
+      var a = arg.split("|"), f = findItem(a[0], a[1]);
+      if (!f || !f.item) return;
+      var r = { id: uid(), date: new Date().toISOString(), catId: f.cat.id, catLabel: f.cat.label, itemId: f.item.id, label: f.item.label, shared: false };
+      S.records.push(r); save(); go("#/c/done/" + r.id);
+    },
+    itemAdd: function (catId) {
+      var el = document.getElementById("itemIn"), label = ((el && el.value) || "").trim();
+      if (!label) { if (el) el.focus(); return; }
+      var c = D.recordCategories.filter(function (x) { return x.id === catId; })[0];
+      if (!c) return;
+      var same = catItems(c).filter(function (x) { return x.label === label; })[0];
+      var id = same ? same.id : "u_" + uid();
+      if (!same) { S.customItems.push({ id: id, catId: c.id, label: label }); save(); }
+      A.record(c.id + "|" + id);
+    },
+    itemDel: function (id) {
+      ask("この こうもくを けす？（のこした きろくは そのまま のこるよ）", "けす", function () {
+        S.customItems = S.customItems.filter(function (x) { return x.id !== id; }); save(); render(true);
+      });
+    },
+    shareOn: function (id) { S.records.forEach(function (r) { if (r.id === id) r.shared = true; }); save(); render(true); },
+    shareToggle: function (id) { S.records.forEach(function (r) { if (r.id === id) r.shared = !r.shared; }); save(); render(true); },
+    goalSet: function (t) { S.goal = { text: t, date: new Date().toISOString() }; save(); go("#/c/look"); },
+    goalClear: function () { S.goal = null; save(); render(true); },
+    stage: function (arg) {
+      var a = arg.split("|"), list = a[0] === "record" ? D.recordStages : D.connectStages;
+      var v = (S.stages[a[0]] || 0) + (+a[1]);
+      S.stages[a[0]] = Math.max(0, Math.min(list.length - 1, v)); save(); render(true);
+    },
+    cardOffer: function (id) { S.card = { cardId: id, status: "offered", date: new Date().toISOString() }; save(); go("#/p/ask"); },
+    cardClear: function () { S.card = null; save(); render(true); },
+    cardAccept: function () { if (S.card) { S.card.status = "accepted"; save(); } render(true); },
+    cardLater: function () { S.card = null; save(); go("#/t"); tell("わかった。なにも へらないよ。"); },
+    cardDone: function () { go("#/t/thanks"); },
+    thanks: function (t) {
+      var c = S.card ? cardById(S.card.cardId) : null;
+      if (c) S.helped.push({ id: uid(), date: new Date().toISOString(), cardId: c.id, title: c.title, phrase: t });
+      S.card = null; save(); go("#/t"); tell("「助かった」を のこしました。");
+    },
+    phrase: function (arg) {
+      var a = arg.split("|"), list = a[0] === "h" ? S.helped : S.records;
+      list.forEach(function (x) { if (x.id === a[1]) x.phrase = a.slice(2).join("|"); });
+      save(); render(true);
+    },
+    memoAdd: function () {
+      var el = document.getElementById("memoIn"), t = (el.value || "").trim();
+      if (!t) { el.focus(); return; }
+      S.memos.push({ id: uid(), date: new Date().toISOString(), text: t, asked: false, answer: "" });
+      save(); render(true); var n = document.getElementById("memoIn"); if (n) n.focus();
+    },
+    memoAsked: function (id) { S.memos.forEach(function (m) { if (m.id === id) m.asked = !m.asked; }); save(); render(true); },
+    memoAnswer: function (id) {
+      var el = app.querySelector('[data-answer="' + id + '"]');
+      S.memos.forEach(function (m) { if (m.id === id) m.answer = (el.value || "").trim(); }); save(); render(true);
+      tell("先生の答えを残しました。");
+    },
+    memoDel: function (id) {
+      ask("このメモを消しますか？", "消す", function () { S.memos = S.memos.filter(function (m) { return m.id !== id; }); save(); render(true); });
+    },
+    worryToMemo: function (id) {
+      var w = allWorries().filter(function (x) { return x.id === id; })[0];
+      if (!w) return;
+      w.doctor.forEach(function (t) { S.memos.push({ id: uid(), date: new Date().toISOString(), text: t, asked: false, answer: "" }); });
+      save(); tell("「先生に聞くことリスト」に入れました。受診メモで見られます。");
+    },
+    findScenes: function () {
+      var el = document.getElementById("findIn");
+      findQuery = ((el && el.value) || "").trim(); pages.find = 0; render(true);
+      var r = app.querySelector("h3"); if (r && findQuery) r.scrollIntoView();
+    },
+    findToMemo: function () {
+      if (!findQuery) return;
+      S.memos.push({ id: uid(), date: new Date().toISOString(), text: findQuery, asked: false, answer: "" });
+      save(); tell("「先生に聞くことリスト」に入れました。受診メモで見られます。");
+    },
+    copyWeek: function () { copy(weekText().text); },
+    copyMemo: function () { copy(memoText()); },
+    askWipe: function () {
+      ask("記録を全部消しますか？ できたこと・助かったこと・めあて・段階・受診メモがすべて消え、元に戻せません。", "全部消す", function () {
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        S = blank(); pages = {}; go("#/"); tell("記録を全部消しました。");
+      });
+    }
+  };
+
+  app.addEventListener("click", function (e) {
+    var t = e.target.closest("[data-act]");
+    if (!t || t.tagName === "INPUT") return;
+    var f = A[t.getAttribute("data-act")];
+    if (f) { e.preventDefault(); f(t.getAttribute("data-arg")); }
+  });
+  app.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.tagName === "INPUT" && t.type === "checkbox" && t.getAttribute("data-act")) A[t.getAttribute("data-act")](t.getAttribute("data-arg"));
+  });
+  app.addEventListener("submit", function (e) { e.preventDefault(); var f = e.target.getAttribute("data-form"); if (f === "memo") A.memoAdd(); else if (f === "find") A.findScenes(); else if (f === "item") A.itemAdd(e.target.getAttribute("data-cat")); });
+  app.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (e.key === "Enter" && t.getAttribute && t.getAttribute("data-answer")) { e.preventDefault(); A.memoAnswer(t.getAttribute("data-answer")); }
+  });
+  window.addEventListener("hashchange", function () { render(); });
+  render();
+})();
+
+</script>
+</body>
+</html>
