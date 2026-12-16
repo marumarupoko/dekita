@@ -1346,13 +1346,23 @@ window.APP_DATA = {
     if (S.todayGoal && S.todayGoal.date === todayStr()) o.goal = { date: S.todayGoal.date, sceneId: S.todayGoal.sceneId, text: S.todayGoal.text };
     return PAIR_HEAD + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
   }
-  function pairMerge(raw) {
+  function b64fix(t) { return t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4); }
+  function pairDecode(raw) {
     var t = String(raw || "").replace(/\s+/g, "");
     var i = t.indexOf(PAIR_HEAD);
-    if (i < 0) return null;
+    if (i >= 0) t = t.slice(i + PAIR_HEAD.length);
+    else if (!/^[A-Za-z0-9_-]{20,}$/.test(t)) return null;
     var o;
-    try { o = JSON.parse(decodeURIComponent(escape(atob(t.slice(i + PAIR_HEAD.length))))); } catch (e) { return null; }
-    if (!o || typeof o !== "object") return null;
+    try { o = JSON.parse(decodeURIComponent(escape(atob(b64fix(t))))); } catch (e) { return null; }
+    return o && typeof o === "object" && !Array.isArray(o) ? o : null;
+  }
+  function pairLink() {
+    var b = pairPack().slice(PAIR_HEAD.length).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return location.href.split("#")[0] + "#/p/pair/" + b;
+  }
+  function pairMerge(raw) {
+    var o = pairDecode(raw);
+    if (!o) return null;
     var add = { memos: 0, goods: 0, shots: 0 }, upd = 0, extra = [];
     var arr = function (a) { return Array.isArray(a) ? a.slice(0, 300) : []; };
     var okDate = function (d) { return typeof d === "string" && !isNaN(new Date(d).getTime()) ? d : new Date().toISOString(); };
@@ -1394,6 +1404,20 @@ window.APP_DATA = {
     return { add: add, upd: upd, extra: extra };
   }
 
+  var inLine = /\bLine\//i.test(navigator.userAgent || "");
+  V.p_pairIn = function (payload) {
+    var o = pairDecode(payload);
+    if (!o) return '<main class="face face-parent">' + back("#/p/pair") + "<h2>共有が届いています</h2><p>このリンクは読み取れませんでした。送ってもらい直してください。</p></main>";
+    var n = function (a) { return Array.isArray(a) ? a.length : 0; };
+    var sum = "受診メモ " + n(o.memos) + "件、うまくいったこと " + n(o.goods) + "件、見せたい様子 " + n(o.shots) + "件" + (o.flow ? "、今日の流れ" : "") + (o.goal ? "、今日の目標" : "");
+    var warn = inLine
+      ? '<div class="card warn"><p>いま LINE の中のブラウザで開いています。ここに取り込むと、ふだん使うブラウザ（Safari や Chrome）とは別の場所になり、見えなくなります。</p><p>右上のメニューから「ブラウザで開く」を押して、開き直してください。</p></div>'
+      : "";
+    return '<main class="face face-parent">' + back("#/p") + "<h2>共有が届いています</h2>" +
+      "<p>夫婦から、次の内容が届いています。</p><p class=\"card\">" + esc(sum) + "</p>" + warn +
+      '<div class="stack">' + (inLine ? "" : btn("取り込む", "pairLinkIn", payload, "parent")) + link("取り込まない", "#/p", "quiet") + "</div>" +
+      '<p class="sub">今ある記録は消えず、足されるだけです。</p></main>';
+  };
   V.p_pair = function () {
     return '<main class="face face-parent">' + back("#/p") + "<h2>夫婦で共有する</h2>" +
       '<p class="sub">アプリは通信しないので、共有は「コピーして貼る」で行います。LINE などで送り、相手が貼ると取り込まれます。同じものは重なりません。</p>' +
@@ -1402,8 +1426,10 @@ window.APP_DATA = {
       "<li>子どもの「じぶん」の記録は、入りません。写真・動画も入りません。</li>" +
       "<li>送った文字には、書いた内容が入っています。夫婦以外には貼らないでください。</li>" +
       "<li>消した物は、相手には伝わりません。自動では同期しません。</li></ul></div>" +
-      "<h3>相手に送る</h3>" + btn("共有用の文字をコピー", "pairCopy", null, "parent") +
-      "<h3>相手から受け取る</h3>" +
+      "<h3>相手に送る</h3>" + btn("夫婦に送る（LINE など）", "pairShare", null, "parent") +
+      '<p class="sub">押すと、送り先を選ぶ画面が開きます。届いたリンクを相手が押すと、取り込みの確認が出ます。LINE の中で開いたときは「ブラウザで開く」を押してもらいます。</p>' +
+      btn("文字だけをコピー", "pairCopy", null, "quiet") +
+      "<h3>リンクが使えないとき：もらった文字を貼る</h3>" +
       '<form class="memo-form" data-form="pair"><label for="pairIn">もらった文字を貼る</label>' +
       '<textarea id="pairIn" rows="4" autocomplete="off" placeholder="dekita-share-v1: で始まる文字"></textarea>' +
       btn("取り込む", "pairImport", null, "parent") + "</form></main>";
@@ -1602,7 +1628,7 @@ window.APP_DATA = {
 
   // ───────── 道順 ─────────
   function route() {
-    var h = decodeURIComponent((location.hash || "#/").slice(1));
+    var h = (location.hash || "#/").slice(1); try { h = decodeURIComponent(h); } catch (e) { /* そのまま使う */ }
     var p = h.split("/").filter(Boolean);
     if (!p.length) return V.home();
     if (p[0] === "about") return V.about();
@@ -1628,7 +1654,7 @@ window.APP_DATA = {
       if (p[1] === "clinic") return V.p_clinic();
       if (p[1] === "memo") return V.p_memo();
       if (p[1] === "find") return V.p_find();
-      if (p[1] === "pair") return V.p_pair();
+      if (p[1] === "pair") return p[2] ? V.p_pairIn(p[2]) : V.p_pair();
       if (p[1] === "shots") return V.p_shots();
       if (p[1] === "good") return V.p_good();
       if (p[1] === "cases") return V.p_cases();
@@ -1806,6 +1832,20 @@ window.APP_DATA = {
       var r = app.querySelector("h3"); if (r && findQuery) r.scrollIntoView();
     },
     pairCopy: function () { copy(pairPack()); },
+    pairShare: function () {
+      var url = pairLink();
+      var text = "「できたこと」の共有です。リンクを開くと、取り込みの確認が出ます。LINE の中で開いたときは、右上のメニューから「ブラウザで開く」を押してください。";
+      if (navigator.share && window.isSecureContext) {
+        navigator.share({ title: "できたこと", text: text, url: url }).catch(function () {});
+      } else copy(text + "\n" + url);
+    },
+    pairLinkIn: function (payload) {
+      var r = pairMerge(payload);
+      if (!r) { tell("読み取れませんでした。"); return; }
+      location.replace(location.href.split("#")[0] + "#/p/pair");
+      render();
+      tell("取り込みました。受診メモ " + r.add.memos + "件、うまくいったこと " + r.add.goods + "件、見せたい様子 " + r.add.shots + "件を足しました。" + (r.upd ? "印や答えを " + r.upd + "件、更新しました。" : "") + r.extra.join(""));
+    },
     pairImport: function () {
       var el = document.getElementById("pairIn");
       if (!el || !el.value.trim()) { if (el) el.focus(); return; }
