@@ -171,6 +171,11 @@ p { margin: 6px 0; }
 .item-row { display: flex; align-items: center; gap: 10px; }
 .item-row .btn { flex: 1; min-width: 0; }
 .item-row .tiny { flex: none; }
+.steps li.done { color: var(--ink-soft); }
+.steps li.now .big-text { display: inline-block; margin-right: 6px; }
+.steps li.now .btn { margin-top: 10px; }
+.flow-li { display: flex; align-items: center; gap: 8px; }
+.flow-li > span { flex: 1; min-width: 0; }
 .say { padding-left: 1.2em; }
 .say li { margin-bottom: 10px; }
 .say li::marker { color: var(--acc); font-weight: 700; }
@@ -255,6 +260,13 @@ window.APP_DATA = {
       { id: "fd_try",   label: "はじめての ことを ためした" },
       { id: "fd_rest",  label: "つかれたとき じぶんで やすめた" }
     ]}
+  ],
+
+  // ───────── 今日の流れ：ひな形（親が選んで、消したり足したりできる。本人は自分の画面で「いま ここ」を見る） ─────────
+  flowTemplates: [
+    { label: "あさの ながれ", steps: ["おきる", "かおを あらう", "きがえる", "あさごはん", "はを みがく", "いえを でる"] },
+    { label: "学校の あと", steps: ["かえってきた", "てを あらう", "おやつ", "しゅくだい", "すきな こと", "ごはん"] },
+    { label: "よるの ながれ", steps: ["ごはん", "おふろ", "はを みがく", "あしたの じゅんび", "ふとんに はいる"] }
   ],
 
   // ───────── 子どもの面：めあて（1組2〜3個。「ほかの めあて」で次の組） ─────────
@@ -656,7 +668,7 @@ window.APP_DATA = {
 
   // ───────── 保存（この端末の localStorage だけ） ─────────
   function blank() {
-    return { records: [], goal: null, stages: { connect: 0, record: 0 }, card: null, helped: [], memos: [], customItems: [] };
+    return { records: [], goal: null, stages: { connect: 0, record: 0 }, card: null, helped: [], memos: [], customItems: [], flow: null };
   }
   var storageOK = true;
   function load() {
@@ -709,6 +721,11 @@ window.APP_DATA = {
     if (n > 1) html += '<button type="button" class="more" data-act="page" data-arg="' + esc(key) + '">ほかを見る（' + (p + 1) + "/" + n + "）</button>";
     return html;
   }
+
+  // 今日の流れ（その日のうちだけ見せる。親が作り、本人が「おわった」を押す。進み具合は親の画面に出さない）
+  function todayStr() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function flowToday() { return S.flow && S.flow.date === todayStr() && S.flow.steps.length ? S.flow : null; }
+  function flowCur(f) { for (var i = 0; i < f.steps.length; i++) if (!f.steps[i].done) return i; return -1; }
 
   // 項目＝最初から入っている物＋本人が足した物（この端末の中だけ）
   function catItems(c) {
@@ -772,9 +789,39 @@ window.APP_DATA = {
       '<p class="sub">ここは きみだけの ばしょ。「かぞくに 見せる」を えらんだ もの いがいは、おうちの人の 画面に 出ないよ。</p>' + kidTabs(cur);
   }
 
+  function flowCard() {
+    var f = flowToday(); if (!f) return "";
+    var i = flowCur(f);
+    return '<div class="stack">' + link("きょうの ながれ<small>" + (i >= 0 ? "いま：" + esc(f.steps[i].label) : "ぜんぶ おわったよ") + "</small>", "#/c/flow", "big kid-plain") + "</div>";
+  }
+  V.c_flow = function () {
+    var f = flowToday();
+    if (!f) {
+      return '<main class="face face-kid">' + back("#/c") + "<h2>きょうの ながれ</h2>" +
+        '<p class="sub">きょうの ながれは まだ ないよ。おうちの人が つくると、ここに 出るよ。</p></main>';
+    }
+    var cur = flowCur(f);
+    var lis = f.steps.map(function (s, i) {
+      if (s.done) {
+        return '<li class="done">✓ ' + esc(s.label) +
+          (i === cur - 1 || (cur < 0 && i === f.steps.length - 1) ? ' <button type="button" class="tiny" data-act="flowUndo" data-arg="' + esc(s.id) + '">もどす</button>' : "") + "</li>";
+      }
+      if (i === cur) {
+        return '<li class="now"><span class="big-text">' + esc(s.label) + '</span> <span class="tag">いま ここ</span>' +
+          btn("おわった", "flowDone", s.id, "big kid") + "</li>";
+      }
+      return "<li>" + esc(s.label) + "</li>";
+    }).join("");
+    return '<main class="face face-kid">' + back("#/c") + "<h2>きょうの ながれ</h2>" +
+      '<p class="sub">じゅんばんは かわる ことが あるよ。そのときは おうちの人と はなそう。</p>' +
+      '<ol class="steps flow-steps">' + lis + "</ol>" +
+      (cur < 0 ? '<p class="sub">ぜんぶ おわったよ。</p>' : "") + "</main>";
+  };
+
   V.c = function () {
     var g = S.goal ? '<p class="goal-now">いまの めあて：' + esc(S.goal.text) + "</p>" : "";
     return '<main class="face face-kid">' + kidHead("rec") +
+      flowCard() +
       "<h2>きょう できたこと</h2>" + g +
       '<div class="stack">' + paged("cats", D.recordCategories, function (c) {
         return link(esc(c.label), "#/c/cat/" + encodeURIComponent(c.id), "big kid");
@@ -925,7 +972,7 @@ window.APP_DATA = {
       "<h2>この1週間に見せてくれた できたこと</h2>" + sharedListHTML() +
       '<div class="stack">' +
         link("その場の声かけ<small>困った場面を選ぶ</small>", "#/p/scenes", "big parent") +
-        link("おねがい・つながり<small>お願いカード／つながりと録画の段階</small>", "#/p/ask", "big parent") +
+        link("おねがい・つながり<small>お願いカード／つながりと録画の段階／今日の流れ</small>", "#/p/ask", "big parent") +
         link("通院と悩み<small>受診メモ／よくある悩みの考え方</small>", "#/p/clinic", "big parent") +
       "</div></main>";
   };
@@ -1026,7 +1073,34 @@ window.APP_DATA = {
       '<div class="stack">' +
         link("お願いカードを出す", "#/p/cards", "big parent") +
         link("つながりと録画の段階", "#/p/stages", "big parent") +
+        link("今日の流れ<small>1日の順番を、本人が見られる形にする</small>", "#/p/flow", "big parent") +
       "</div></main>";
+  };
+
+  V.p_flow = function () {
+    var f = S.flow, today = flowToday();
+    var intro = '<p class="sub">1日の順番を、本人が「じぶん」の画面で見られるようにします。先に見えると安心する子がいます。本人が押した「おわった」は、親の画面には出ません。時間は書かなくても大丈夫です。</p>';
+    var addForm = '<form class="memo-form" data-form="flow"><label for="flowIn">つぎに くわえる（1つずつ）</label>' +
+      '<input id="flowIn" type="text" maxlength="30" autocomplete="off" placeholder="名前や薬の名前は書かなくて大丈夫です">' +
+      btn("くわえる", "flowAdd", null, "parent") + "</form>";
+    var body;
+    if (today) {
+      body = '<ol class="list flow-edit">' + today.steps.map(function (s, i) {
+        return '<li class="flow-li"><span>' + esc(s.label) + "</span>" +
+          (i > 0 ? '<button type="button" class="tiny" data-act="flowUp" data-arg="' + esc(s.id) + '">うえへ</button>' : "") +
+          '<button type="button" class="tiny" data-act="flowDel" data-arg="' + esc(s.id) + '">けす</button></li>';
+      }).join("") + "</ol>" + addForm +
+        '<div class="stack">' + btn("ぜんぶ けして つくりなおす", "flowClear", null, "quiet") + "</div>";
+    } else if (f && f.steps.length) {
+      body = '<div class="card"><p>きのうまでの ながれが 残っています（' + f.steps.length + "つ）。</p>" +
+        '<div class="stack">' + btn("もういちど 今日の ながれに する", "flowReuse", null, "big parent") +
+        btn("つくりなおす", "flowClear", null, "quiet") + "</div></div>";
+    } else {
+      body = "<h3>ひな形から はじめる</h3>" + '<div class="stack">' + D.flowTemplates.map(function (t, i) {
+        return btn(esc(t.label), "flowTpl", String(i), "big parent");
+      }).join("") + "</div><h3>1つずつ 書く</h3>" + addForm;
+    }
+    return '<main class="face face-parent">' + back("#/p/ask") + "<h2>今日の流れ</h2>" + intro + body + "</main>";
   };
 
   V.p_cards = function () {
@@ -1233,6 +1307,7 @@ window.APP_DATA = {
     if (!p.length) return V.home();
     if (p[0] === "about") return V.about();
     if (p[0] === "c") {
+      if (p[1] === "flow") return V.c_flow();
       if (p[1] === "cat") return p[3] === "new" ? V.c_new(p[2]) : V.c_cat(p[2]);
       if (p[1] === "done") return V.c_done(p[2]);
       if (p[1] === "look") return V.c_look();
@@ -1245,6 +1320,7 @@ window.APP_DATA = {
     if (p[0] === "p") {
       if (p[1] === "scenes") return p[2] != null ? V.p_sceneList(p[2]) : V.p_scenes();
       if (p[1] === "scene") return V.p_scene(p[2]);
+      if (p[1] === "flow") return V.p_flow();
       if (p[1] === "ask") return V.p_ask();
       if (p[1] === "cards") return V.p_cards();
       if (p[1] === "card") return V.p_card(p[2]);
@@ -1330,6 +1406,30 @@ window.APP_DATA = {
         S.customItems = S.customItems.filter(function (x) { return x.id !== id; }); save(); render(true);
       });
     },
+    flowTpl: function (i) {
+      var t = D.flowTemplates[+i]; if (!t) return;
+      S.flow = { date: todayStr(), steps: t.steps.map(function (l) { return { id: uid(), label: l, done: false }; }) };
+      save(); render(true);
+    },
+    flowAdd: function () {
+      var el = document.getElementById("flowIn"), label = ((el && el.value) || "").trim();
+      if (!label) { if (el) el.focus(); return; }
+      if (!flowToday()) S.flow = { date: todayStr(), steps: S.flow && S.flow.date === todayStr() ? S.flow.steps : [] };
+      S.flow.steps.push({ id: uid(), label: label, done: false });
+      save(); render(true); var n = document.getElementById("flowIn"); if (n) n.focus();
+    },
+    flowDel: function (id) { if (S.flow) { S.flow.steps = S.flow.steps.filter(function (s) { return s.id !== id; }); save(); render(true); } },
+    flowUp: function (id) {
+      if (!S.flow) return;
+      var a = S.flow.steps, i = a.map(function (s) { return s.id; }).indexOf(id);
+      if (i > 0) { var x = a[i - 1]; a[i - 1] = a[i]; a[i] = x; save(); render(true); }
+    },
+    flowClear: function () {
+      ask("今日の ながれを ぜんぶ けして、つくりなおしますか？", "けす", function () { S.flow = null; save(); render(true); });
+    },
+    flowReuse: function () { if (S.flow) { S.flow.date = todayStr(); S.flow.steps.forEach(function (s) { s.done = false; }); save(); render(true); } },
+    flowDone: function (id) { if (S.flow) { S.flow.steps.forEach(function (s) { if (s.id === id) s.done = true; }); save(); render(true); } },
+    flowUndo: function (id) { if (S.flow) { S.flow.steps.forEach(function (s) { if (s.id === id) s.done = false; }); save(); render(true); } },
     shareOn: function (id) { S.records.forEach(function (r) { if (r.id === id) r.shared = true; }); save(); render(true); },
     shareToggle: function (id) { S.records.forEach(function (r) { if (r.id === id) r.shared = !r.shared; }); save(); render(true); },
     goalSet: function (t) { S.goal = { text: t, date: new Date().toISOString() }; save(); go("#/c/look"); },
@@ -1405,7 +1505,7 @@ window.APP_DATA = {
     var t = e.target;
     if (t.tagName === "INPUT" && t.type === "checkbox" && t.getAttribute("data-act")) A[t.getAttribute("data-act")](t.getAttribute("data-arg"));
   });
-  app.addEventListener("submit", function (e) { e.preventDefault(); var f = e.target.getAttribute("data-form"); if (f === "memo") A.memoAdd(); else if (f === "find") A.findScenes(); else if (f === "item") A.itemAdd(e.target.getAttribute("data-cat")); });
+  app.addEventListener("submit", function (e) { e.preventDefault(); var f = e.target.getAttribute("data-form"); if (f === "memo") A.memoAdd(); else if (f === "find") A.findScenes(); else if (f === "flow") A.flowAdd(); else if (f === "item") A.itemAdd(e.target.getAttribute("data-cat")); });
   app.addEventListener("keydown", function (e) {
     var t = e.target;
     if (e.key === "Enter" && t.getAttribute && t.getAttribute("data-answer")) { e.preventDefault(); A.memoAnswer(t.getAttribute("data-answer")); }
