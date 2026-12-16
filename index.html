@@ -212,6 +212,12 @@ input[type="text"]:focus { border-color: var(--acc); }
   html::before { width: 220px; height: 146px; }
 }
 
+/* トップの「うまくいった話」 */
+.good-card { margin: 14px 0 20px; }
+.good-card .big-text { font-size: 1.1rem; margin: 6px 0; }
+.good-card .good-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.good-card .good-links .btn { flex: 1 1 140px; min-height: 44px; padding: 10px 14px; font-size: .95rem; }
+
 </style>
 </head>
 <body>
@@ -338,24 +344,31 @@ window.APP_DATA = {
   casesNote: "知恵袋の回答を短くまとめたものです。お子さんの特性が書かれていないものもあり、同じ状況とは限りません。元のページには、うまくいかなかった話や強い言葉もあります。開かなくても使えます。",
   cases: [
     { id: "g_paper", tag: "朝の支度", title: "順番を紙に書いて、見える所に貼った",
+        keywords: ["支度", "したく", "準備", "じゅんび", "順番", "じゅんばん", "貼"],
       text: "朝にやることの順番を、親子で紙に書いて目につく所に貼った。「何番まで終わった？」と聞くうちに、本人が次にやることに自分で気づくようになり、声をかける回数が減った。",
       source: "Yahoo!知恵袋の回答（2007年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q1411331839", basis: ["A"] },
     { id: "g_oneact", tag: "朝の支度", title: "1つの番号に動きを1つだけ書いて、一緒に読んだ",
+        keywords: ["手順", "てじゅん", "支度", "したく", "準備", "じゅんび", "書いて", "ほめ", "褒め"],
       text: "支度の手順を、番号1つに動き1つで紙に書き、一緒に読みながら進めた。読めたらほめ、「君はできる」と声をかけた。半年ほど続けて、まあまあスムーズに進むようになり、最後は自分で読む形にした。",
       source: "Yahoo!知恵袋の回答（2023年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13287346928", basis: ["A", "D"] },
     { id: "g_pics", tag: "朝の支度", title: "次にやることを絵で見せ、終わるたびに指さした",
+        keywords: ["イラスト", "絵", "支度", "したく", "見通し", "みとおし", "見える", "指さし", "次にやること", "表"],
       text: "次にやることをイラストの表にして、ひとつ終わるたびに次を指さして伝えた。",
       source: "Yahoo!知恵袋の回答（2025年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13320150588", basis: ["A", "B"] },
     { id: "g_early", tag: "声かけ", title: "うまく進まなくなる前に、先回りで短く声をかけた",
+        keywords: ["先回り", "さきまわり", "叱る", "しかる", "怒って", "怒る", "遅い", "おそい", "ぼんやり", "ぼーっと", "時間は"],
       text: "叱る前に「だいじょうぶ？」と先に声をかけ、準備が進んだらほめるようにした。大きくなってからは、「時間は大丈夫？」の一言で足りることが増えた。",
       source: "Yahoo!知恵袋の回答（2025年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13320150588", basis: ["B", "D"] },
     { id: "g_after", tag: "時間", title: "「遊びは支度のあと」と決めて、出る時間から逆算した",
+        keywords: ["逆算", "ぎゃくさん", "遊び", "あそび", "宿題", "しゅくだい", "支度", "したく", "遅刻", "ちこく", "間に合わ", "まにあわ"],
       text: "着替えや持ち物を済ませてから自由時間にする決まりにし、途中で「あと何分？」と時計を見て確かめた。出る時間から逆算する練習も重ね、2年ほど続けて、任せられる場面が増えた。",
       source: "Yahoo!知恵袋の回答（2023年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13275155768", basis: ["A", "H"] },
     { id: "g_own", tag: "時間", title: "予定表を本人に作ってもらい、親が確かめた",
+        keywords: ["予定表", "よていひょう", "スケジュール", "支度", "したく"],
       text: "起きてから家を出るまでの予定を、本人にタイムスケジュールとして作ってもらい、親が見て調整した。時間を気にして動くようになり、少しの遅れは範囲内と決めると、親も楽になった。",
       source: "Yahoo!知恵袋の回答（2023年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q10276613345", basis: ["H"] },
     { id: "g_ask", tag: "頼る", title: "事情を話して「協力してね」と頼み、あとで「助かった」と伝えた",
+        keywords: ["頼", "たのむ", "頼み", "手伝", "てつだ", "協力", "きょうりょく", "助かった", "たすかった", "役に立", "やくにたつ", "頼る", "たよる"],
       text: "仕事の都合を子どもに話して、「今日は協力してね」と頼んだ。すばやく動いてくれた。頼むのは週に1回ほどから始め、帰ってから「助かったわ」と伝え続けた。",
       source: "Yahoo!知恵袋の回答（2023年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13287346928", basis: ["D"] }
   ],
@@ -707,11 +720,13 @@ window.APP_DATA = {
   worryGroups: [
     { group: "続けること・やめること", worries: [
       { id: "w_quit", title: "やめてしまうのは「逃げ癖」になる？",
+        keywords: ["やめ", "逃げ", "にげ", "続かない", "つづかない", "習い事", "ならいごと", "飽き", "途中でやめ", "辞め"],
         think: "やめる理由には、疲れた・先が見えない・苦手な音や人がいる、などいろいろあり、やめたこと＝逃げ癖とは限らない、という見方があります。離れても戻ってこられた経験が、次に挑戦する力になることもあります。",
         home: [ "やめた後に責めず「またやりたくなったら言ってね」と戻る道を残す", "やめる前に「どこまでならやれそう？」と小さく区切ってみる" ],
         doctor: [ "やめる場面で、どこまで待ち、どこから声をかけるとよいか", "本人がやめやすい場面に共通点がありそうか" ],
         basis: ["A", "G", "H"] },
       { id: "w_game", title: "ゲームに長く熱中するのが心配",
+        keywords: ["ゲーム", "げーむ", "ロブロックス", "ロブロ", "熱中", "ねっちゅう", "夢中", "むちゅう", "長時間", "ゲームばかり", "やめられない"],
         think: "好きなことに深く集中できるのは、本人の強みにもなります。一方で、寝る時間やごはんへの切りかえが難しい子もいます。時間の長さだけで決めず、生活のほかの部分（寝る・食べる・学校）に困りが出ているかも合わせて見る、という見方もあります。どう考えるかは主治医と相談してください。このアプリではゲームの時間を制限しません。",
         home: [ "やめる時間の前に予告し、区切る所を本人と先に決める", "ゲームの中身を本人に教えてもらい、得意な話題として聞く" ],
         doctor: [ "家でのゲームの時間の決め方を、本人に合わせてどう考えるとよいか", "寝る時間との兼ね合いをどう考えるとよいか" ],
@@ -719,11 +734,13 @@ window.APP_DATA = {
     ]},
     { group: "人とのこと", worries: [
       { id: "w_connect", title: "人とのつながりをどう作る？",
+        keywords: ["友だち", "ともだち", "友達", "つながり", "仲間", "なかま", "孤立", "遊ぶ相手", "話さない", "はなさない", "人づきあい", "交流"],
         think: "つながりは人数より「安心できる相手が1人いること」から始まることもあります。本人の得意なことを通した関わり（教える・一緒に遊ぶ）は入り口になりやすい一方、進む早さは本人ごとに違います。",
         home: [ "お願いカードで、本人の得意に頼ってみる", "「教えてもらって助かった」を家族の中で言葉にする", "つながりの段階は本人が選んで進む。親からは急かさない" ],
         doctor: [ "学校や放課後に、本人に合いそうな小さな集まりや場所があるか", "本人のペースでつながりを広げるとき、気をつけるとよいこと" ],
         basis: ["A", "F", "H"] },
       { id: "w_watched", title: "見られていると頑張れないときは？",
+        keywords: ["見られ", "みられ", "人の目", "ひとのめ", "視線", "しせん", "頑張れ", "がんばれ", "見てる", "見ている", "発表"],
         think: "人に見られていると緊張して力が出にくい子は少なくありません。見られていない場所でできたことも、本人の大事な「できた」として扱う、という考え方があります。",
         home: [ "練習や挑戦を、ひとりでできる場所と時間を用意する", "「見ててあげる」より「終わったら教えてね」と声をかける" ],
         doctor: [ "発表や行事など人前での活動で、学校にお願いできる配慮があるか", "本人の緊張について、家でどう話を聞くとよいか" ],
@@ -731,6 +748,7 @@ window.APP_DATA = {
     ]},
     { group: "変わること", worries: [
       { id: "w_change", title: "クラス替えや進級の前に、何をしておく？",
+        keywords: ["クラス替え", "クラスがえ", "くらすがえ", "進級", "しんきゅう", "新学期", "しんがっき", "環境", "かんきょう", "担任", "たんにん", "席替え", "せきがえ", "引っ越し", "ひっこし", "変わる"],
         think: "先に分かっていることを伝えておくと、変化の負担が軽くなる子もいます。変わる前後は、家ではいつもどおりの流れを保つと安心につながりやすいです。",
         home: [ "分かっていることを、紙やメモの見える形にする", "新しい教室を前もって見られるか、学校に聞いてみる", "話さない日や元気がない日があっても責めず、家での安心を優先する" ],
         doctor: [ "変化の前後に、家と学校でどう情報を共有するとよいか", "変化の前後に、どんな様子があれば相談するとよいか" ],
@@ -751,7 +769,7 @@ window.APP_DATA = {
 
   // ───────── 保存（この端末の localStorage だけ） ─────────
   function blank() {
-    return { records: [], goal: null, stages: { connect: 0, record: 0 }, card: null, helped: [], memos: [], customItems: [], flow: null, shots: [], goods: [] };
+    return { records: [], goal: null, stages: { connect: 0, record: 0 }, card: null, helped: [], memos: [], customItems: [], flow: null, shots: [], goods: [], todayGoal: null };
   }
   var storageOK = true;
   function load() {
@@ -1048,18 +1066,39 @@ window.APP_DATA = {
   }
 
   V.p = function () {
-    findQuery = ""; pages.find = 0;
+    findQuery = ""; pages.find = 0; pages.findAll = 0;
     return '<main class="face face-parent">' + back("#/", "はじめに もどる") +
       "<h1>おうちの人</h1>" + notice() +
+      topFind() + todayGoalCard() +
       '<p class="sub">「じぶん」の画面は本人だけの場所です。開かない約束にしておくと、本人の安心につながりやすくなります。</p>' +
+      goodCard() +
       "<h2>この1週間に見せてくれた できたこと</h2>" + sharedListHTML() +
       '<div class="stack">' +
         link("その場の声かけ<small>困った場面を選ぶ</small>", "#/p/scenes", "big parent") +
         link("おねがい・つながり<small>お願いカード／つながりと録画の段階／今日の流れ</small>", "#/p/ask", "big parent") +
         link("通院と悩み<small>受診メモ／通院で見せたい様子／悩みの考え方</small>", "#/p/clinic", "big parent") +
-      "</div>" +
-      '<p class="foot"><a href="#/p/good">うまくいった話（ほかの家の話・うちのこと）</a></p></main>';
+      "</div></main>";
   };
+
+  // 今日の小さな目標（親が場面から選ぶ。その日のうちだけ。できたかは聞かない・残さない）
+  function todayGoalCard() {
+    var g = S.todayGoal;
+    if (!g || g.date !== todayStr()) return "";
+    return '<section class="card goal-card"><p class="sub">今日の小さな目標</p><p class="big-text">' + esc(g.text) + "</p>" +
+      '<p class="good-links"><a class="btn quiet" href="#/p/scene/' + encodeURIComponent(g.sceneId) + '">もとの場面を見る</a> ' +
+      btn("今日は おわり", "goalOff", null, "quiet") + "</p></section>";
+  }
+
+  // トップに出す「うまくいった話」（日がわりで1件。新着や未読の表示はしない）
+  function goodCard() {
+    if (!D.cases || !D.cases.length) return "";
+    var c = D.cases[Math.floor(Date.now() / 86400000) % D.cases.length];
+    return '<section class="card good-card"><p class="sub">うまくいった話（ほかの家の話）</p>' +
+      '<p class="big-text">' + esc(c.title) + "</p><p>" + esc(c.text) + "</p>" +
+      '<p class="sub">' + esc(c.source) + "</p>" +
+      '<p class="good-links"><a class="btn quiet" href="#/p/case/' + encodeURIComponent(c.id) + '">この話を読む</a> ' +
+      '<a class="btn quiet" href="#/p/good">ほかの話・うちのこと</a></p></section>';
+  }
 
   // 困りごとを文字で探す（端末の中だけで、場面の keywords と照らす。書いた文は保存しない）
   var findQuery = "";
@@ -1072,13 +1111,14 @@ window.APP_DATA = {
   function toHira(t) { return t.replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
   function norm(t) { return toHira(base(t)); }
   var KATA = /[\u30a1-\u30f6]/;
-  function findScenes(q) {
+  // 場面・悩みの考え方・うまくいった話を、同じ採点で探す（端末の中だけ）
+  function scoreList(list, kind, q) {
     var bq = base(q), nq = toHira(bq);
     if (!nq) return [];
     var grams = [];
     for (var i = 0; i < nq.length - 1; i++) grams.push(nq.slice(i, i + 2));
     var hits = [];
-    allScenes().forEach(function (s) {
+    list.forEach(function (s) {
       var kw = 0;
       (s.keywords || []).forEach(function (k) {
         // カタカナを含む言葉はカタカナのまま照らす（「キレ」が「起きれ」に当たらないように）
@@ -1089,12 +1129,44 @@ window.APP_DATA = {
       var nt = norm(s.title), tb = 0;
       grams.forEach(function (g) { if (!/^[\u3041-\u3096ー]+$/.test(g) && nt.indexOf(g) >= 0) tb += 0.5; });
       var score = kw > 0 ? kw + tb : (tb >= 1.5 ? tb : 0);
-      if (score >= 1) hits.push({ s: s, score: score });
+      if (score >= 1) hits.push({ kind: kind, o: s, score: score });
     });
+    return hits;
+  }
+  function pickTop(hits) {
     hits.sort(function (a, b) { return b.score - a.score; });
     var top = hits.length ? hits[0].score : 0;
-    return hits.filter(function (h) { return h.score >= top * 0.4; }).map(function (h) { return h.s; });
+    return hits.filter(function (h) { return h.score >= top * 0.4; });
   }
+  function findScenes(q) { return pickTop(scoreList(allScenes(), "scene", q)).map(function (h) { return h.o; }); }
+  function findAll(q) {
+    return pickTop(scoreList(allScenes(), "scene", q).concat(scoreList(allWorries(), "worry", q), scoreList(D.cases || [], "case", q).map(function (h) { h.score *= 0.7; return h; })));
+  }
+  var KIND = { scene: ["場面の声かけ", "#/p/scene/"], worry: ["悩みの考え方", "#/p/worry/"], "case": ["うまくいった話", "#/p/case/"] };
+
+  // トップの検索（場面・考え方・事例を横断）
+  function topFind() {
+    return '<form class="memo-form top-find" data-form="topfind"><label for="topIn">困っていること・知りたいことを書いて探す</label>' +
+      '<input id="topIn" type="text" maxlength="80" autocomplete="off" placeholder="例：朝起きない、友だち、ゲーム">' +
+      btn("探す", "topFind", null, "parent") + "</form>";
+  }
+  V.p_find = function () {
+    sceneBack = "#/p/find";
+    var hits = findQuery ? findAll(findQuery) : [];
+    var res;
+    if (!findQuery) res = '<p class="sub">言葉を書いて「探す」を押してください。</p>';
+    else if (hits.length) {
+      res = "<h3>「" + esc(findQuery) + "」に近いもの</h3>" + '<div class="stack">' + paged("findAll", hits, function (h) {
+        return link('<small class="tagline">' + KIND[h.kind][0] + "</small>" + esc(h.o.title), KIND[h.kind][1] + encodeURIComponent(h.o.id), "big parent left");
+      }) + "</div>";
+    } else {
+      res = '<p class="sub">近いものが見つかりませんでした。言葉を変えて探すか、トップの3つから選んでください。先生に相談したいときは、受診メモに入れられます。</p>' + btn("この困りごとを受診メモに入れる", "findToMemo", null, "parent");
+    }
+    return '<main class="face face-parent">' + back("#/p") + "<h2>探す</h2>" +
+      '<form class="memo-form" data-form="topfind"><label for="topIn">困っていること・知りたいこと</label>' +
+      '<input id="topIn" type="text" maxlength="80" autocomplete="off" placeholder="名前は書かなくて大丈夫です" value="' + esc(findQuery) + '">' +
+      btn("探す", "topFind", null, "parent") + "</form>" + res + "</main>";
+  };
 
   V.p_scenes = function () {
     sceneBack = "#/p/scenes";
@@ -1143,6 +1215,8 @@ window.APP_DATA = {
           '<p><span class="k">代わりに</span>「' + esc(a.instead) + "」</p></div>";
       }).join("") + "</div>" +
       '<h3>今日の小さな目標</h3><p class="card">' + esc(s.goal) + "</p>" +
+      '<div class="stack">' + btn("今日の目標にする", "goalOn", s.id, "parent") + "</div>" +
+      '<p class="sub">押すと、おうちの人のトップに今日だけ出ます。できたかどうかは、聞きません。</p>' +
       "</main>";
   };
 
@@ -1471,6 +1545,7 @@ window.APP_DATA = {
       if (p[1] === "stages") return V.p_stages();
       if (p[1] === "clinic") return V.p_clinic();
       if (p[1] === "memo") return V.p_memo();
+      if (p[1] === "find") return V.p_find();
       if (p[1] === "shots") return V.p_shots();
       if (p[1] === "good") return V.p_good();
       if (p[1] === "cases") return V.p_cases();
@@ -1647,6 +1722,17 @@ window.APP_DATA = {
       findQuery = ((el && el.value) || "").trim(); pages.find = 0; render(true);
       var r = app.querySelector("h3"); if (r && findQuery) r.scrollIntoView();
     },
+    topFind: function () {
+      var el = document.getElementById("topIn");
+      findQuery = ((el && el.value) || "").trim(); pages.findAll = 0;
+      if (!findQuery) { if (el) el.focus(); return; }
+      if (location.hash === "#/p/find") render(true); else location.hash = "#/p/find";
+    },
+    goalOn: function (id) {
+      var sc = allScenes().filter(function (x) { return x.id === id; })[0]; if (!sc) return;
+      S.todayGoal = { date: todayStr(), sceneId: sc.id, text: sc.goal }; save(); go("#/p"); tell("今日の目標を、おうちの人のトップに置きました。");
+    },
+    goalOff: function () { S.todayGoal = null; save(); render(true); },
     findToMemo: function () {
       if (!findQuery) return;
       S.memos.push({ id: uid(), date: new Date().toISOString(), text: findQuery, asked: false, answer: "" });
@@ -1672,7 +1758,7 @@ window.APP_DATA = {
     var t = e.target;
     if (t.tagName === "INPUT" && t.type === "checkbox" && t.getAttribute("data-act")) A[t.getAttribute("data-act")](t.getAttribute("data-arg"));
   });
-  app.addEventListener("submit", function (e) { e.preventDefault(); var f = e.target.getAttribute("data-form"); if (f === "memo") A.memoAdd(); else if (f === "find") A.findScenes(); else if (f === "flow") A.flowAdd(); else if (f === "shot") A.shotAdd(); else if (f === "good") A.goodAdd(); else if (f === "item") A.itemAdd(e.target.getAttribute("data-cat")); });
+  app.addEventListener("submit", function (e) { e.preventDefault(); var f = e.target.getAttribute("data-form"); if (f === "memo") A.memoAdd(); else if (f === "find") A.findScenes(); else if (f === "flow") A.flowAdd(); else if (f === "topfind") A.topFind(); else if (f === "shot") A.shotAdd(); else if (f === "good") A.goodAdd(); else if (f === "item") A.itemAdd(e.target.getAttribute("data-cat")); });
   app.addEventListener("keydown", function (e) {
     var t = e.target;
     if (e.key === "Enter" && t.getAttribute && t.getAttribute("data-answer")) { e.preventDefault(); A.memoAnswer(t.getAttribute("data-answer")); }
