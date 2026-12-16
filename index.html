@@ -218,6 +218,9 @@ input[type="text"]:focus { border-color: var(--acc); }
 .good-card .good-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 .good-card .good-links .btn { flex: 1 1 140px; min-height: 44px; padding: 10px 14px; font-size: .95rem; }
 
+textarea { width: 100%; font: inherit; font-size: 1rem; padding: 12px 14px; border: 2px solid var(--line); border-radius: 22px; background: #fff; color: var(--ink); box-sizing: border-box; min-height: 110px; resize: vertical; }
+textarea:focus { border-color: var(--acc); outline: 3px solid #f0c75e; outline-offset: 2px; }
+
 </style>
 </head>
 <body>
@@ -1077,7 +1080,8 @@ window.APP_DATA = {
         link("その場の声かけ<small>困った場面を選ぶ</small>", "#/p/scenes", "big parent") +
         link("おねがい・つながり<small>お願いカード／つながりと録画の段階／今日の流れ</small>", "#/p/ask", "big parent") +
         link("通院と悩み<small>受診メモ／通院で見せたい様子／悩みの考え方</small>", "#/p/clinic", "big parent") +
-      "</div></main>";
+      "</div>" +
+      '<p class="foot"><a href="#/p/pair">夫婦で共有する（コピーして貼る）</a></p></main>';
   };
 
   // 今日の小さな目標（親が場面から選ぶ。その日のうちだけ。できたかは聞かない・残さない）
@@ -1327,6 +1331,84 @@ window.APP_DATA = {
       "</main>";
   };
 
+  // 夫婦で共有（コピーして貼る。通信しない。子どもの「じぶんだけ」の記録は入れない）
+  var PAIR_HEAD = "dekita-share-v1:";
+  function okId(x) { return typeof x === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(x); }
+  function cut(t, n) { return String(t == null ? "" : t).slice(0, n); }
+  function pairPack() {
+    var o = {
+      memos: S.memos.map(function (m) { return { id: m.id, date: m.date, text: m.text, asked: !!m.asked, answer: m.answer || "" }; }),
+      goods: S.goods.map(function (g) { return { id: g.id, date: g.date, text: g.text }; }),
+      shots: S.shots.map(function (x) { return { id: x.id, date: x.date, text: x.text, where: x.where || "", shown: !!x.shown }; })
+    };
+    var f = flowToday();
+    if (f) o.flow = { date: f.date, steps: f.steps.map(function (s2) { return { id: s2.id, label: s2.label }; }) };
+    if (S.todayGoal && S.todayGoal.date === todayStr()) o.goal = { date: S.todayGoal.date, sceneId: S.todayGoal.sceneId, text: S.todayGoal.text };
+    return PAIR_HEAD + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  }
+  function pairMerge(raw) {
+    var t = String(raw || "").replace(/\s+/g, "");
+    var i = t.indexOf(PAIR_HEAD);
+    if (i < 0) return null;
+    var o;
+    try { o = JSON.parse(decodeURIComponent(escape(atob(t.slice(i + PAIR_HEAD.length))))); } catch (e) { return null; }
+    if (!o || typeof o !== "object") return null;
+    var add = { memos: 0, goods: 0, shots: 0 }, upd = 0, extra = [];
+    var arr = function (a) { return Array.isArray(a) ? a.slice(0, 300) : []; };
+    var okDate = function (d) { return typeof d === "string" && !isNaN(new Date(d).getTime()) ? d : new Date().toISOString(); };
+    arr(o.memos).forEach(function (m) {
+      if (!m || !okId(m.id) || typeof m.text !== "string" || !m.text.trim()) return;
+      var cur = S.memos.filter(function (x) { return x.id === m.id; })[0];
+      if (!cur) { S.memos.push({ id: m.id, date: okDate(m.date), text: cut(m.text, 120), asked: !!m.asked, answer: cut(m.answer, 120) }); add.memos++; }
+      else {
+        var ch = false;
+        if (m.asked && !cur.asked) { cur.asked = true; ch = true; }
+        if (!cur.answer && m.answer) { cur.answer = cut(m.answer, 120); ch = true; }
+        if (ch) upd++;
+      }
+    });
+    arr(o.goods).forEach(function (g) {
+      if (!g || !okId(g.id) || typeof g.text !== "string" || !g.text.trim()) return;
+      if (S.goods.some(function (x) { return x.id === g.id; })) return;
+      S.goods.push({ id: g.id, date: okDate(g.date), text: cut(g.text, 100) }); add.goods++;
+    });
+    arr(o.shots).forEach(function (x) {
+      if (!x || !okId(x.id) || typeof x.text !== "string" || !x.text.trim()) return;
+      var cur = S.shots.filter(function (y) { return y.id === x.id; })[0];
+      if (!cur) { S.shots.push({ id: x.id, date: okDate(x.date), text: cut(x.text, 80), where: cut(x.where, 60), shown: !!x.shown }); add.shots++; }
+      else if (x.shown && !cur.shown) { cur.shown = true; upd++; }
+    });
+    if (o.flow && o.flow.date === todayStr() && Array.isArray(o.flow.steps) && o.flow.steps.length) {
+      if (flowToday()) extra.push("今日の流れは、すでにあるので取り込みませんでした。");
+      else {
+        var st = o.flow.steps.slice(0, 30).filter(function (z) { return z && okId(z.id) && typeof z.label === "string" && z.label.trim(); })
+          .map(function (z) { return { id: z.id, label: cut(z.label, 30), done: false }; });
+        if (st.length) { S.flow = { date: todayStr(), steps: st }; extra.push("今日の流れを取り込みました。"); }
+      }
+    }
+    if (o.goal && o.goal.date === todayStr() && typeof o.goal.text === "string" && o.goal.text.trim() && okId(o.goal.sceneId)) {
+      if (S.todayGoal && S.todayGoal.date === todayStr()) extra.push("今日の目標は、すでにあるので取り込みませんでした。");
+      else { S.todayGoal = { date: todayStr(), sceneId: o.goal.sceneId, text: cut(o.goal.text, 200) }; extra.push("今日の目標を取り込みました。"); }
+    }
+    save();
+    return { add: add, upd: upd, extra: extra };
+  }
+
+  V.p_pair = function () {
+    return '<main class="face face-parent">' + back("#/p") + "<h2>夫婦で共有する</h2>" +
+      '<p class="sub">アプリは通信しないので、共有は「コピーして貼る」で行います。LINE などで送り、相手が貼ると取り込まれます。同じものは重なりません。</p>' +
+      '<div class="card warn"><ul>' +
+      "<li>共有するのは、受診メモ、うちで うまくいったこと、通院で見せたい様子の一覧、今日の流れ・今日の目標です。</li>" +
+      "<li>子どもの「じぶん」の記録は、入りません。写真・動画も入りません。</li>" +
+      "<li>送った文字には、書いた内容が入っています。夫婦以外には貼らないでください。</li>" +
+      "<li>消した物は、相手には伝わりません。自動では同期しません。</li></ul></div>" +
+      "<h3>相手に送る</h3>" + btn("共有用の文字をコピー", "pairCopy", null, "parent") +
+      "<h3>相手から受け取る</h3>" +
+      '<form class="memo-form" data-form="pair"><label for="pairIn">もらった文字を貼る</label>' +
+      '<textarea id="pairIn" rows="4" autocomplete="off" placeholder="dekita-share-v1: で始まる文字"></textarea>' +
+      btn("取り込む", "pairImport", null, "parent") + "</form></main>";
+  };
+
   // うまくいった話（他のおうちの実在の声の要約＋うちで書き留めたこと）
   V.p_good = function () {
     var mine = S.goods.slice().reverse();
@@ -1546,6 +1628,7 @@ window.APP_DATA = {
       if (p[1] === "clinic") return V.p_clinic();
       if (p[1] === "memo") return V.p_memo();
       if (p[1] === "find") return V.p_find();
+      if (p[1] === "pair") return V.p_pair();
       if (p[1] === "shots") return V.p_shots();
       if (p[1] === "good") return V.p_good();
       if (p[1] === "cases") return V.p_cases();
@@ -1722,6 +1805,17 @@ window.APP_DATA = {
       findQuery = ((el && el.value) || "").trim(); pages.find = 0; render(true);
       var r = app.querySelector("h3"); if (r && findQuery) r.scrollIntoView();
     },
+    pairCopy: function () { copy(pairPack()); },
+    pairImport: function () {
+      var el = document.getElementById("pairIn");
+      if (!el || !el.value.trim()) { if (el) el.focus(); return; }
+      var r = pairMerge(el.value);
+      if (!r) { tell("読み取れませんでした。「dekita-share-v1:」で始まる文字を、最後まで貼ってください。"); return; }
+      el.value = "";
+      var msg = "取り込みました。受診メモ " + r.add.memos + "件、うまくいったこと " + r.add.goods + "件、見せたい様子 " + r.add.shots + "件を足しました。" +
+        (r.upd ? "印や答えを " + r.upd + "件、更新しました。" : "") + r.extra.join("");
+      render(true); tell(msg);
+    },
     topFind: function () {
       var el = document.getElementById("topIn");
       findQuery = ((el && el.value) || "").trim(); pages.findAll = 0;
@@ -1758,7 +1852,7 @@ window.APP_DATA = {
     var t = e.target;
     if (t.tagName === "INPUT" && t.type === "checkbox" && t.getAttribute("data-act")) A[t.getAttribute("data-act")](t.getAttribute("data-arg"));
   });
-  app.addEventListener("submit", function (e) { e.preventDefault(); var f = e.target.getAttribute("data-form"); if (f === "memo") A.memoAdd(); else if (f === "find") A.findScenes(); else if (f === "flow") A.flowAdd(); else if (f === "topfind") A.topFind(); else if (f === "shot") A.shotAdd(); else if (f === "good") A.goodAdd(); else if (f === "item") A.itemAdd(e.target.getAttribute("data-cat")); });
+  app.addEventListener("submit", function (e) { e.preventDefault(); var f = e.target.getAttribute("data-form"); if (f === "memo") A.memoAdd(); else if (f === "find") A.findScenes(); else if (f === "flow") A.flowAdd(); else if (f === "topfind") A.topFind(); else if (f === "pair") A.pairImport(); else if (f === "shot") A.shotAdd(); else if (f === "good") A.goodAdd(); else if (f === "item") A.itemAdd(e.target.getAttribute("data-cat")); });
   app.addEventListener("keydown", function (e) {
     var t = e.target;
     if (e.key === "Enter" && t.getAttribute && t.getAttribute("data-answer")) { e.preventDefault(); A.memoAnswer(t.getAttribute("data-answer")); }
