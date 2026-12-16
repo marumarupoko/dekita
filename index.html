@@ -321,6 +321,45 @@ window.APP_DATA = {
   // 一緒の面：見せてくれた記録を言葉にする例（結果より取り組みを認める）
   praisePhrases: [ "やってみたんだね", "見せてくれて ありがとう", "どうやったか、聞いても いい？" ],
 
+  // ───────── 親の面：通院で見せたい普段の様子（写真・動画は端末のアルバムに残す。アプリには一覧だけ） ─────────
+  shotsGuide: [
+    "この画面には、様子の一覧（文字だけ）が、この端末の中に残ります。写真も動画も、アプリは撮らず、保存もしません。撮るのも残すのも、いつものスマホのカメラとアルバムです。",
+    "アルバム「通院で見せる」を作って入れておくと、診察室で他の写真が見えず、探す手間も減ります。",
+    "撮る前に、何のために撮るのか、先生に見せることを本人に伝えて、「撮ってもいい？」と聞きます。いやがったら撮りません。あとで本人がいやがったら、消します。",
+    "困っている様子だけでなく、できている様子も一緒に残すと、様子が伝わりやすくなります。「やって見せて」と頼むことはしません。",
+    "撮れなかった日は、ことばのメモ（受診メモ）で十分です。",
+    "顔や声が写ります。次のことは避けてください。家族以外に送る。SNSに載せる。自動で共有されるアルバムに入れる。アルバムの共有設定も確かめておくと安心です。",
+    "見せてよいか、どのくらいの長さが見やすいか、病院へ送ってよいかは、病院によって違います。受付や先生に聞いてください。"
+  ],
+
+  // ───────── 親の面：うまくいった話（実在の投稿の要約＋出典。否定的な内容・医療や療育の効果の話は載せない） ─────────
+  // 追加するとき：実際に読んだ投稿だけを、自分の言葉で1〜2文に要約する。全文は写さない。個人が分かる情報（名前・学校など）は書かない。効果をうたう言葉（「治った」など）は使わない。
+  goodNote: "どの家にも合うとは限りません。うまくいかない日があるのは、よくあることです。合いそうなものだけ、ひとつ試してみる使い方で十分です。",
+  casesNote: "知恵袋の回答を短くまとめたものです。お子さんの特性が書かれていないものもあり、同じ状況とは限りません。元のページには、うまくいかなかった話や強い言葉もあります。開かなくても使えます。",
+  cases: [
+    { id: "g_paper", tag: "朝の支度", title: "順番を紙に書いて、見える所に貼った",
+      text: "朝にやることの順番を、親子で紙に書いて目につく所に貼った。「何番まで終わった？」と聞くうちに、本人が次にやることに自分で気づくようになり、声をかける回数が減った。",
+      source: "Yahoo!知恵袋の回答（2007年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q1411331839", basis: ["A"] },
+    { id: "g_oneact", tag: "朝の支度", title: "1つの番号に動きを1つだけ書いて、一緒に読んだ",
+      text: "支度の手順を、番号1つに動き1つで紙に書き、一緒に読みながら進めた。読めたらほめ、「君はできる」と声をかけた。半年ほど続けて、まあまあスムーズに進むようになり、最後は自分で読む形にした。",
+      source: "Yahoo!知恵袋の回答（2023年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13287346928", basis: ["A", "D"] },
+    { id: "g_pics", tag: "朝の支度", title: "次にやることを絵で見せ、終わるたびに指さした",
+      text: "次にやることをイラストの表にして、ひとつ終わるたびに次を指さして伝えた。",
+      source: "Yahoo!知恵袋の回答（2025年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13320150588", basis: ["A", "B"] },
+    { id: "g_early", tag: "声かけ", title: "うまく進まなくなる前に、先回りで短く声をかけた",
+      text: "叱る前に「だいじょうぶ？」と先に声をかけ、準備が進んだらほめるようにした。大きくなってからは、「時間は大丈夫？」の一言で足りることが増えた。",
+      source: "Yahoo!知恵袋の回答（2025年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13320150588", basis: ["B", "D"] },
+    { id: "g_after", tag: "時間", title: "「遊びは支度のあと」と決めて、出る時間から逆算した",
+      text: "着替えや持ち物を済ませてから自由時間にする決まりにし、途中で「あと何分？」と時計を見て確かめた。出る時間から逆算する練習も重ね、2年ほど続けて、任せられる場面が増えた。",
+      source: "Yahoo!知恵袋の回答（2023年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13275155768", basis: ["A", "H"] },
+    { id: "g_own", tag: "時間", title: "予定表を本人に作ってもらい、親が確かめた",
+      text: "起きてから家を出るまでの予定を、本人にタイムスケジュールとして作ってもらい、親が見て調整した。時間を気にして動くようになり、少しの遅れは範囲内と決めると、親も楽になった。",
+      source: "Yahoo!知恵袋の回答（2023年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q10276613345", basis: ["H"] },
+    { id: "g_ask", tag: "頼る", title: "事情を話して「協力してね」と頼み、あとで「助かった」と伝えた",
+      text: "仕事の都合を子どもに話して、「今日は協力してね」と頼んだ。すばやく動いてくれた。頼むのは週に1回ほどから始め、帰ってから「助かったわ」と伝え続けた。",
+      source: "Yahoo!知恵袋の回答（2023年）", url: "https://detail.chiebukuro.yahoo.co.jp/qa/question_detail/q13287346928", basis: ["D"] }
+  ],
+
   // ───────── 親の面：困った場面（グループごとに3つまで） ─────────
   // 各場面：声かけ例3つ（say）・避けたい声かけ1つ以上（avoid：なぜ・代わり）・今日の小さな目標1つ（goal）
   // keywords：親が文字で困りごとを書いたときに、この場面を見つけるための言葉。漢字とひらがなの両方を入れる。カタカナを含む言葉はカタカナのまま照らすので、ひらがなでも当てたいときは、ひらがなも並べる。1文字の言葉は何にでも当たるので、なるべく2文字以上。
@@ -712,7 +751,7 @@ window.APP_DATA = {
 
   // ───────── 保存（この端末の localStorage だけ） ─────────
   function blank() {
-    return { records: [], goal: null, stages: { connect: 0, record: 0 }, card: null, helped: [], memos: [], customItems: [], flow: null };
+    return { records: [], goal: null, stages: { connect: 0, record: 0 }, card: null, helped: [], memos: [], customItems: [], flow: null, shots: [], goods: [] };
   }
   var storageOK = true;
   function load() {
@@ -817,7 +856,7 @@ window.APP_DATA = {
       "<p>「じぶん」の記録は、本人が「かぞくに 見せる」を選んだものだけが「おうちの人」「いっしょに」に出ます。</p></div>" +
       notice() +
       '<h2>記録を全部消す</h2>' +
-      '<p class="sub">できたこと・助かったこと・めあて・段階・受診メモが、すべて消えます。元には戻せません。</p>' +
+      '<p class="sub">できたこと・助かったこと・めあて・段階・受診メモ・見せたい様子の一覧・うまくいったことの書きとめが、すべて消えます。元には戻せません。</p>' +
       btn("記録を全部消す", "askWipe", null, "quiet") + "</main>";
   };
 
@@ -1017,8 +1056,9 @@ window.APP_DATA = {
       '<div class="stack">' +
         link("その場の声かけ<small>困った場面を選ぶ</small>", "#/p/scenes", "big parent") +
         link("おねがい・つながり<small>お願いカード／つながりと録画の段階／今日の流れ</small>", "#/p/ask", "big parent") +
-        link("通院と悩み<small>受診メモ／よくある悩みの考え方</small>", "#/p/clinic", "big parent") +
-      "</div></main>";
+        link("通院と悩み<small>受診メモ／通院で見せたい様子／悩みの考え方</small>", "#/p/clinic", "big parent") +
+      "</div>" +
+      '<p class="foot"><a href="#/p/good">うまくいった話（ほかの家の話・うちのこと）</a></p></main>';
   };
 
   // 困りごとを文字で探す（端末の中だけで、場面の keywords と照らす。書いた文は保存しない）
@@ -1185,8 +1225,68 @@ window.APP_DATA = {
     return '<main class="face face-parent">' + back("#/p") + "<h2>通院と悩み</h2>" + notice() +
       '<div class="stack">' +
         link("受診メモ<small>先生に聞くことリスト</small>", "#/p/memo", "big parent") +
+        link("通院で見せたい様子<small>写真・動画はアルバムに。ここには一覧だけ</small>", "#/p/shots", "big parent") +
         link("よくある悩みの考え方", "#/p/worries", "big parent") +
       "</div></main>";
+  };
+
+  // 通院で見せたい様子（写真・動画は端末のアルバムに残す。アプリには一覧だけ。本人の面には出さない）
+  V.p_shots = function () {
+    var open = S.shots.filter(function (x) { return !x.shown; });
+    var done = S.shots.filter(function (x) { return x.shown; });
+    var li = function (x) {
+      return '<li><label class="check"><input type="checkbox"' + (x.shown ? " checked" : "") + ' data-act="shotShown" data-arg="' + x.id + '"> ' +
+        '<span><span class="date">' + md(x.date) + "</span>" + esc(x.text) + (x.where ? '<span class="note">場所：' + esc(x.where) + "</span>" : "") + "</span></label>" +
+        '<button type="button" class="tiny" data-act="shotDel" data-arg="' + x.id + '">消す</button></li>';
+    };
+    return '<main class="face face-parent">' + back("#/p/clinic") + "<h2>通院で見せたい様子</h2>" +
+      '<div class="card warn"><ul>' + D.shotsGuide.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>" +
+      '<form class="memo-form" data-form="shot"><label for="shotIn">どんな様子？（1行で）</label>' +
+      '<input id="shotIn" type="text" maxlength="80" autocomplete="off" placeholder="例：着替えの途中で止まる様子。名前は書かなくて大丈夫です">' +
+      '<label for="shotWhere">どこにある？（なくても大丈夫）</label>' +
+      '<input id="shotWhere" type="text" maxlength="60" autocomplete="off" placeholder="例：アルバム「通院で見せる」の最後">' +
+      btn("一覧に入れる", "shotAdd", null, "parent") + "</form>" +
+      "<h3>先生に見せたい様子</h3>" +
+      (open.length ? '<ul class="memo-list">' + open.map(li).join("") + "</ul>" : '<p class="sub">まだありません。</p>') +
+      "<h3>見せたもの</h3>" +
+      (done.length ? '<ul class="memo-list">' + done.map(li).join("") + "</ul>" : '<p class="sub">見せたものに印をつけると、ここに移ります。</p>') +
+      "</main>";
+  };
+
+  // うまくいった話（他のおうちの実在の声の要約＋うちで書き留めたこと）
+  V.p_good = function () {
+    var mine = S.goods.slice().reverse();
+    return '<main class="face face-parent">' + back("#/p") + "<h2>うまくいった話</h2>" +
+      '<p class="sub">' + esc(D.goodNote) + "</p>" +
+      '<div class="stack">' + link("ほかの家の話<small>実在の声を短くまとめたもの</small>", "#/p/cases", "big parent") + "</div>" +
+      "<h3>うちで うまくいったこと</h3>" +
+      '<form class="memo-form" data-form="good"><label for="goodIn">うまくいったことを1行で（端末の中だけに残ります）</label>' +
+      '<input id="goodIn" type="text" maxlength="100" autocomplete="off" placeholder="例：先に「このあと お風呂だよ」と伝えたら、すっと動けた。名前は書かなくて大丈夫です">' +
+      btn("書きとめる", "goodAdd", null, "parent") + "</form>" +
+      (mine.length ? '<ul class="memo-list">' + mine.map(function (g) {
+        return '<li><span class="check"><span><span class="date">' + md(g.date) + "</span>" + esc(g.text) + "</span></span>" +
+          '<button type="button" class="tiny" data-act="goodDel" data-arg="' + g.id + '">消す</button></li>';
+      }).join("") + "</ul>" : '<p class="sub">書きとめると、ここに並びます。</p>') +
+      "</main>";
+  };
+
+  V.p_cases = function () {
+    return '<main class="face face-parent">' + back("#/p/good") + "<h2>ほかの家の話</h2>" +
+      '<p class="sub">' + esc(D.casesNote) + "</p>" +
+      '<div class="stack">' + paged("cases", D.cases, function (c) {
+        return link('<small class="tagline">' + esc(c.tag) + "</small>" + esc(c.title), "#/p/case/" + encodeURIComponent(c.id), "big parent left");
+      }) + "</div></main>";
+  };
+
+  V.p_case = function (id) {
+    var c = D.cases.filter(function (x) { return x.id === id; })[0];
+    if (!c) return V.p_cases();
+    return '<main class="face face-parent">' + back("#/p/cases") + "<h2>" + esc(c.title) + "</h2>" +
+      '<div class="card"><p class="sub">' + esc(c.tag) + "</p><p>" + esc(c.text) + "</p>" + basisTags(c.basis) + "</div>" +
+      '<p class="sub">出典：' + esc(c.source) + "</p>" +
+      '<p class="sub">合いそうなら、ひとつだけ試してみてください。合わなければ、やめて大丈夫です。</p>' +
+      '<p><a class="btn quiet" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">元の投稿を見る（外のサイトが開きます）</a></p>' +
+      notice() + "</main>";
   };
 
   V.p_memo = function () {
@@ -1371,6 +1471,10 @@ window.APP_DATA = {
       if (p[1] === "stages") return V.p_stages();
       if (p[1] === "clinic") return V.p_clinic();
       if (p[1] === "memo") return V.p_memo();
+      if (p[1] === "shots") return V.p_shots();
+      if (p[1] === "good") return V.p_good();
+      if (p[1] === "cases") return V.p_cases();
+      if (p[1] === "case") return V.p_case(p[2]);
       if (p[1] === "worries") return p[2] != null ? V.p_worryList(p[2]) : V.p_worries();
       if (p[1] === "worry") return V.p_worry(p[2]);
       return V.p();
@@ -1519,6 +1623,25 @@ window.APP_DATA = {
       w.doctor.forEach(function (t) { S.memos.push({ id: uid(), date: new Date().toISOString(), text: t, asked: false, answer: "" }); });
       save(); tell("「先生に聞くことリスト」に入れました。受診メモで見られます。");
     },
+    shotAdd: function () {
+      var el = document.getElementById("shotIn"), w = document.getElementById("shotWhere"), t = ((el && el.value) || "").trim();
+      if (!t) { if (el) el.focus(); return; }
+      S.shots.push({ id: uid(), date: new Date().toISOString(), text: t, where: ((w && w.value) || "").trim(), shown: false });
+      save(); render(true); var n = document.getElementById("shotIn"); if (n) n.focus();
+    },
+    shotShown: function (id) { S.shots.forEach(function (x) { if (x.id === id) x.shown = !x.shown; }); save(); render(true); },
+    shotDel: function (id) {
+      ask("この一覧を消しますか？（アルバムの写真・動画は消えません）", "消す", function () { S.shots = S.shots.filter(function (x) { return x.id !== id; }); save(); render(true); });
+    },
+    goodAdd: function () {
+      var el = document.getElementById("goodIn"), t = ((el && el.value) || "").trim();
+      if (!t) { if (el) el.focus(); return; }
+      S.goods.push({ id: uid(), date: new Date().toISOString(), text: t });
+      save(); render(true); var n = document.getElementById("goodIn"); if (n) n.focus();
+    },
+    goodDel: function (id) {
+      ask("この書きとめを消しますか？", "消す", function () { S.goods = S.goods.filter(function (x) { return x.id !== id; }); save(); render(true); });
+    },
     findScenes: function () {
       var el = document.getElementById("findIn");
       findQuery = ((el && el.value) || "").trim(); pages.find = 0; render(true);
@@ -1532,7 +1655,7 @@ window.APP_DATA = {
     copyWeek: function () { copy(weekText().text); },
     copyMemo: function () { copy(memoText()); },
     askWipe: function () {
-      ask("記録を全部消しますか？ できたこと・助かったこと・めあて・段階・受診メモがすべて消え、元に戻せません。", "全部消す", function () {
+      ask("記録を全部消しますか？ できたこと・助かったこと・めあて・段階・受診メモ・見せたい様子の一覧・うまくいったことの書きとめがすべて消え、元に戻せません。", "全部消す", function () {
         try { localStorage.removeItem(KEY); } catch (e) {}
         S = blank(); pages = {}; go("#/"); tell("記録を全部消しました。");
       });
@@ -1549,7 +1672,7 @@ window.APP_DATA = {
     var t = e.target;
     if (t.tagName === "INPUT" && t.type === "checkbox" && t.getAttribute("data-act")) A[t.getAttribute("data-act")](t.getAttribute("data-arg"));
   });
-  app.addEventListener("submit", function (e) { e.preventDefault(); var f = e.target.getAttribute("data-form"); if (f === "memo") A.memoAdd(); else if (f === "find") A.findScenes(); else if (f === "flow") A.flowAdd(); else if (f === "item") A.itemAdd(e.target.getAttribute("data-cat")); });
+  app.addEventListener("submit", function (e) { e.preventDefault(); var f = e.target.getAttribute("data-form"); if (f === "memo") A.memoAdd(); else if (f === "find") A.findScenes(); else if (f === "flow") A.flowAdd(); else if (f === "shot") A.shotAdd(); else if (f === "good") A.goodAdd(); else if (f === "item") A.itemAdd(e.target.getAttribute("data-cat")); });
   app.addEventListener("keydown", function (e) {
     var t = e.target;
     if (e.key === "Enter" && t.getAttribute && t.getAttribute("data-answer")) { e.preventDefault(); A.memoAnswer(t.getAttribute("data-answer")); }
