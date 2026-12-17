@@ -266,6 +266,11 @@ h2::before{content:"☁";background:none;width:auto;height:auto;color:var(--mark
 .how-edit { margin: 6px 0 0 1.2em; font-size: .9rem; }
 .flow-li > span:first-child { flex: 1 1 100%; }
 
+/* ホームへ：どの画面でも、画面の下に出しっぱなし */
+.home-fab { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 4; min-height: 48px; min-width: 150px; display: flex; align-items: center; justify-content: center; padding: 8px 26px; border-radius: 999px; background: #fff; color: var(--acc-deep); font-weight: 700; text-decoration: none; border: 3px solid var(--mark); box-shadow: 0 6px 16px rgba(60,90,130,.22); }
+.home-fab::before { content: "\2302"; margin-right: .4em; font-size: 1.2em; }
+.face { padding-bottom: 110px; }
+
 </style>
 </head>
 <body>
@@ -2080,7 +2085,9 @@ window.APP_DATA = {
 
   var app = document.getElementById("app");
   function render(keepScroll) {
-    app.innerHTML = route() + (storageOK ? "" : '<p class="notice">この端末では記録を保存できません（ブラウザの設定を確認してください）。</p>');
+    var atHome = !location.hash || location.hash === "#" || location.hash === "#/";
+    app.innerHTML = route() + (storageOK ? "" : '<p class="notice">この端末では記録を保存できません（ブラウザの設定を確認してください）。</p>') +
+      (atHome ? "" : '<a class="home-fab" href="#/">ホームへ</a>');
     if (!keepScroll) window.scrollTo(0, 0);
     var h = app.querySelector("h1, h2");
     if (h && !keepScroll) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
