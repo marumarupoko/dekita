@@ -288,6 +288,12 @@ html::before { display: none; }
 .home-more p { margin: 0 0 2px; color: var(--ink-soft); font-size: .92rem; }
 .home-more a { display: block; width: max-content; max-width: 100%; margin: 0 auto; padding: 10px 8px; min-height: 44px; box-sizing: border-box; color: var(--ink-soft); font-size: .98rem; }
 
+/* 最初の画面：はじめての一歩（1回試すか「あとで」で消える。2026-12-17） */
+.first-step { background: #fff; border-radius: 22px; padding: 14px 18px 6px; margin: 4px 0 18px; box-shadow: 0 4px 14px rgba(80,120,160,.12); }
+.first-step p { margin: 0 0 8px; line-height: 1.6; }
+.first-step .first-title { font-weight: 700; color: var(--ink); }
+.first-step .first-later { text-align: right; margin: 4px 0 0; }
+
 </style>
 </head>
 <body>
@@ -1162,7 +1168,7 @@ window.APP_DATA = {
 
   // ───────── 保存（この端末の localStorage だけ） ─────────
   function blank() {
-    return { records: [], goal: null, stages: { connect: 0, record: 0 }, card: null, helped: [], memos: [], customItems: [], flow: null, shots: [], goods: [], todayGoal: null };
+    return { records: [], goal: null, stages: { connect: 0, record: 0 }, card: null, helped: [], memos: [], customItems: [], flow: null, shots: [], goods: [], todayGoal: null, firstStep: false };
   }
   var storageOK = true;
   function load() {
@@ -1257,6 +1263,11 @@ window.APP_DATA = {
     return '<main class="face face-home">' +
       '<h1>できたこと</h1>' +
       '<p class="lead home-what">できたことを のこして、<br>おうちの人は 声かけを さがせる アプリ。</p>' +
+      (S.firstStep ? "" :
+        '<div class="first-step"><p class="first-title">はじめての おうちの人へ</p>' +
+        '<p>まず1つ、ためしてみてください。選ぶだけです。</p>' +
+        link("困りごとを1つ選ぶ<small>3つから選ぶと、言葉が出ます</small>", "#/p/now", "big now") +
+        '<p class="first-later"><button type="button" class="tiny" data-act="firstLater">あとで</button></p></div>') +
       '<p class="lead">だれが つかう？</p>' +
       '<div class="stack">' +
         link("じぶん<small>できたことを のこす（ほんにんだけ）</small>", "#/c", "big kid") +
@@ -1631,6 +1642,7 @@ window.APP_DATA = {
   V.p_scene = function (id) {
     var s = allScenes().filter(function (x) { return x.id === id; })[0];
     if (!s) return V.p_scenes();
+    if (!S.firstStep) { S.firstStep = true; save(); }
     return '<main class="face face-parent">' + back(sceneBack) +
       "<h2>" + esc(s.title) + "</h2>" +
       '<h3>いま 言える言葉</h3><ul class="say big-say">' + s.say.map(function (x) {
@@ -2224,6 +2236,7 @@ window.APP_DATA = {
       var a = S.flow.steps, i = a.map(function (s) { return s.id; }).indexOf(id);
       if (i > 0) { var x = a[i - 1]; a[i - 1] = a[i]; a[i] = x; save(); render(true); }
     },
+    firstLater: function () { S.firstStep = true; save(); render(); },
     flowClear: function () {
       ask("今日の流れを全部消して、本人の画面から外します。つくり直しますか？", "消す", function () { S.flow = null; save(); render(true); });
     },
