@@ -1274,7 +1274,8 @@ window.APP_DATA = {
   }
 
   function flowCard() {
-    var f = flowToday(); if (!f) return "";
+    var f = flowToday();
+    if (!f) return '<div class="stack">' + link("きょうの ステージ<small>まだ ないよ（おうちの人が つくるよ）</small>", "#/c/flow", "big kid-plain") + "</div>";
     var i = flowCur(f);
     return '<div class="stack">' + link("きょうの ステージ<small>" + (i >= 0 ? "いま：" + esc(f.steps[i].label) : "ぜんぶ おわったよ") + "</small>", "#/c/flow", "big kid-plain") + "</div>";
   }
