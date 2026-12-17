@@ -345,9 +345,9 @@ window.APP_DATA = {
     "もちものを そろえる": ["かばんを あける", "あしたの ものを いれる", "かばんを とじる"]
   },
   flowTemplates: [
-    { label: "あさの ながれ", steps: ["おきる", "かおを あらう", "きがえる", "あさごはん", "はを みがく", "いえを でる"] },
-    { label: "がっこうの あと", steps: ["いえに かえる", "てを あらう", "おやつ", "しゅくだい", "すきな こと", "ごはん"] },
-    { label: "よるの ながれ", steps: ["ごはん", "おふろ", "はを みがく", "もちものを そろえる", "ふとんに はいる"] }
+    { label: "朝の流れ", steps: ["おきる", "かおを あらう", "きがえる", "あさごはん", "はを みがく", "いえを でる"] },
+    { label: "学校のあと", steps: ["いえに かえる", "てを あらう", "おやつ", "しゅくだい", "すきな こと", "ごはん"] },
+    { label: "夜の流れ", steps: ["ごはん", "おふろ", "はを みがく", "もちものを そろえる", "ふとんに はいる"] }
   ],
 
   // ───────── 子どもの面：めあて（1組2〜3個。「ほかの めあて」で次の組） ─────────
@@ -1277,7 +1277,7 @@ window.APP_DATA = {
     }).join("") + "</nav>";
   }
   function kidHead(cur) {
-    return back("#/", "はじめに もどる") + '<h1 class="kid-title">じぶん</h1>' +
+    return back("#/", "最初の画面に戻る") + '<h1 class="kid-title">じぶん</h1>' +
       '<p class="sub">ここは きみだけの ばしょ。「かぞくに 見せる」を えらんだ もの いがいは、おうちの人の 画面に 出ないよ。</p>' + kidTabs(cur);
   }
 
@@ -1463,13 +1463,13 @@ window.APP_DATA = {
 
   V.p = function () {
     findQuery = ""; pages.find = 0; pages.findAll = 0;
-    return '<main class="face face-parent">' + back("#/", "はじめに もどる") +
+    return '<main class="face face-parent">' + back("#/", "最初の画面に戻る") +
       "<h1>おうちの人</h1>" + notice() +
       '<p><a class="btn big now" href="#/p/now">いま、困ってる！<small>その場で言える言葉を、すぐ出します</small></a></p>' +
       topFind() + todayGoalCard() +
       '<p class="sub">「じぶん」の画面は本人だけの場所です。開かない約束にしておくと、本人の安心につながりやすくなります。</p>' +
       goodCard() +
-      "<h2>この1週間に見せてくれた できたこと</h2>" + sharedListHTML() +
+      "<h2>この1週間に見せてくれたできたこと</h2>" + sharedListHTML() +
       '<div class="stack">' +
         link("その場の声かけ<small>困った場面を選ぶ</small>", "#/p/scenes", "big parent") +
         link("おねがい・つながり<small>お願いカード／つながりと録画の段階／今日の流れ</small>", "#/p/ask", "big parent") +
@@ -1649,37 +1649,37 @@ window.APP_DATA = {
   V.p_flow = function () {
     var f = S.flow, today = flowToday();
     var intro = '<p class="sub">1日の順番を、本人が「じぶん」の画面で見られるようにします。先に見えると安心する子がいます。本人が押した「おわった」は、親の画面には出ません。時間は書かなくても大丈夫です。</p>';
-    var addForm = '<form class="memo-form" data-form="flow"><label for="flowIn">つぎに くわえる（1つずつ）</label>' +
+    var addForm = '<form class="memo-form" data-form="flow"><label for="flowIn">次の手順を追加（1つずつ）</label>' +
       '<input id="flowIn" type="text" maxlength="30" autocomplete="off" placeholder="名前や薬の名前は書かなくて大丈夫です">' +
-      btn("くわえる", "flowAdd", null, "parent") + "</form>";
+      btn("追加する", "flowAdd", null, "parent") + "</form>";
     var body;
     if (today) {
       body = '<ol class="list flow-edit">' + today.steps.map(function (s, i) {
         var how = stepHow(s), own = s.how && s.how.length;
         return '<li class="flow-li"><span>' + stepIcon(s) + " " + esc(s.label) + "</span>" +
-          '<button type="button" class="tiny" data-act="flowIconNext" data-arg="' + esc(s.id) + '">えを かえる</button>' +
-          (i > 0 ? '<button type="button" class="tiny" data-act="flowUp" data-arg="' + esc(s.id) + '">うえへ</button>' : "") +
-          '<button type="button" class="tiny" data-act="flowDel" data-arg="' + esc(s.id) + '">けす</button>' +
+          '<button type="button" class="tiny" data-act="flowIconNext" data-arg="' + esc(s.id) + '">絵を変える</button>' +
+          (i > 0 ? '<button type="button" class="tiny" data-act="flowUp" data-arg="' + esc(s.id) + '">上へ</button>' : "") +
+          '<button type="button" class="tiny" data-act="flowDel" data-arg="' + esc(s.id) + '">消す</button>' +
           (how.length ? '<ol class="how-edit">' + how.map(function (h, k) {
-            return "<li>" + esc(h) + (own ? ' <button type="button" class="tiny" data-act="flowHowDel" data-arg="' + esc(s.id) + "|" + k + '">けす</button>' : "") + "</li>";
+            return "<li>" + esc(h) + (own ? ' <button type="button" class="tiny" data-act="flowHowDel" data-arg="' + esc(s.id) + "|" + k + '">消す</button>' : "") + "</li>";
           }).join("") + "</ol>" : "") + "</li>";
       }).join("") + "</ol>" + addForm +
         '<h3>やり方を 足す（その手順の中身。4つまで）</h3>' +
         '<form class="memo-form" data-form="how"><label for="howStep">どの手順？</label>' +
         '<select id="howStep">' + today.steps.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.label) + "</option>"; }).join("") + "</select>" +
-        '<label for="howIn">やり方を1つずつ（例：はぶらしを もつ）</label>' +
+        '<label for="howIn">やり方を1つずつ（例：はぶらしを持つ）</label>' +
         '<input id="howIn" type="text" maxlength="30" autocomplete="off" placeholder="名前や薬の名前は書かなくて大丈夫です">' +
-        btn("やり方に くわえる", "flowHowAdd", null, "parent") + "</form>" +
+        btn("やり方に追加する", "flowHowAdd", null, "parent") + "</form>" +
         '<p class="sub">「はを みがく」「てを あらう」などには、はじめから やり方が入っています。足すと、入れ替わります。</p>' +
-        '<div class="stack">' + btn("ぜんぶ けして つくりなおす", "flowClear", null, "quiet") + "</div>";
+        '<div class="stack">' + btn("全部消して、つくり直す", "flowClear", null, "quiet") + "</div>";
     } else if (f && f.steps.length) {
-      body = '<div class="card"><p>きのうまでの ながれが 残っています（' + f.steps.length + "つ）。</p>" +
-        '<div class="stack">' + btn("もういちど 今日の ながれに する", "flowReuse", null, "big parent") +
-        btn("つくりなおす", "flowClear", null, "quiet") + "</div></div>";
+      body = '<div class="card"><p>昨日までの流れが残っています（' + f.steps.length + "つ）。</p>" +
+        '<div class="stack">' + btn("もう一度、今日の流れにする", "flowReuse", null, "big parent") +
+        btn("つくり直す", "flowClear", null, "quiet") + "</div></div>";
     } else {
-      body = "<h3>ひな形から はじめる</h3>" + '<div class="stack">' + D.flowTemplates.map(function (t, i) {
+      body = "<h3>ひな形から始める</h3>" + '<div class="stack">' + D.flowTemplates.map(function (t, i) {
         return btn(esc(t.label), "flowTpl", String(i), "big parent");
-      }).join("") + "</div><h3>1つずつ 書く</h3>" + addForm;
+      }).join("") + "</div><h3>1つずつ書く</h3>" + addForm;
     }
     return '<main class="face face-parent">' + back("#/p/ask") + "<h2>今日の流れ</h2>" + intro + body + "</main>";
   };
@@ -1841,7 +1841,7 @@ window.APP_DATA = {
     return '<main class="face face-parent">' + back("#/p") + "<h2>夫婦で共有する</h2>" +
       '<p class="sub">アプリは通信しないので、共有は「コピーして貼る」で行います。LINE などで送り、相手が貼ると取り込まれます。同じものは重なりません。</p>' +
       '<div class="card warn"><ul>' +
-      "<li>共有するのは、受診メモ、うちで うまくいったこと、通院で見せたい様子の一覧、今日の流れ・今日の目標です。</li>" +
+      "<li>共有するのは、受診メモ、うちでうまくいったこと、通院で見せたい様子の一覧、今日の流れ・今日の目標です。</li>" +
       "<li>子どもの「じぶん」の記録は、入りません。写真・動画も入りません。</li>" +
       "<li>送った文字には、書いた内容が入っています。夫婦以外には貼らないでください。</li>" +
       "<li>消した物は、相手には伝わりません。自動では同期しません。</li></ul></div>" +
@@ -1860,7 +1860,7 @@ window.APP_DATA = {
     return '<main class="face face-parent">' + back("#/p") + "<h2>うまくいった話</h2>" +
       '<p class="sub">' + esc(D.goodNote) + "</p>" +
       '<div class="stack">' + link("ほかの家の話<small>実在の声を短くまとめたもの</small>", "#/p/cases", "big parent") + "</div>" +
-      "<h3>うちで うまくいったこと</h3>" +
+      "<h3>うちでうまくいったこと</h3>" +
       '<form class="memo-form" data-form="good"><label for="goodIn">うまくいったことを1行で（端末の中だけに残ります）</label>' +
       '<input id="goodIn" type="text" maxlength="100" autocomplete="off" placeholder="例：先に「このあと お風呂だよ」と伝えたら、すっと動けた。名前は書かなくて大丈夫です">' +
       btn("書きとめる", "goodAdd", null, "parent") + "</form>" +
@@ -1948,7 +1948,7 @@ window.APP_DATA = {
   // ── 一緒の面 ──
   V.t = function () {
     var c = S.card ? cardById(S.card.cardId) : null;
-    return '<main class="face face-both">' + back("#/", "はじめに もどる") +
+    return '<main class="face face-both">' + back("#/", "最初の画面に戻る") +
       "<h1>いっしょに</h1>" +
       "<h2>この1週間に 見せてくれた できたこと</h2>" + sharedListHTML() +
       '<div class="stack">' +
