@@ -1331,8 +1331,9 @@ window.APP_DATA = {
     return '<section class="card good-card"><p class="sub">うまくいった話（ほかの家の話）</p>' +
       '<p class="big-text">' + esc(c.title) + "</p><p>" + esc(c.text) + "</p>" +
       '<p class="sub">' + esc(c.source) + "</p>" +
-      '<p class="good-links"><a class="btn quiet" href="#/p/case/' + encodeURIComponent(c.id) + '">この話を読む</a> ' +
-      '<a class="btn quiet" href="#/p/good">ほかの話・うちのこと</a></p></section>';
+      '<p class="good-links"><a class="btn quiet" href="#/p/case/' + encodeURIComponent(c.id) + '">この話を読む</a></p>' +
+      '<p><a class="btn parent" href="#/p/cases">ほかの家の話を、もっと見る</a></p>' +
+      '<p class="foot" style="margin:4px 0 0"><a href="#/p/good">うちでうまくいったことを書く</a></p></section>';
   }
 
   // 困りごとを文字で探す（端末の中だけで、場面の keywords と照らす。書いた文は保存しない）
