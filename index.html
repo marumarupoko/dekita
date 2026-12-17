@@ -174,7 +174,7 @@ p { margin: 6px 0; }
 .steps li.done { color: var(--ink-soft); }
 .steps li.now .big-text { display: inline-block; margin-right: 6px; }
 .steps li.now .btn { margin-top: 10px; }
-.flow-li { display: flex; align-items: center; gap: 8px; }
+.flow-li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .flow-li > span { flex: 1; min-width: 0; }
 .say { padding-left: 1.2em; }
 .say li { margin-bottom: 10px; }
@@ -264,12 +264,15 @@ h2::before{content:"☁";background:none;width:auto;height:auto;color:var(--mark
 .how li::marker { font-weight: 800; color: #3f86bd; }
 .obby .btn.big.kid { border-radius: 8px; border: 3px solid #2d3b46; box-shadow: 0 6px 0 #2d3b46; background: #4dbb62; font-size: 1.4rem; }
 .how-edit { margin: 6px 0 0 1.2em; font-size: .9rem; }
-.flow-li > span:first-child { flex: 1 1 100%; }
+.flow-li > span:first-child { flex: 1 1 100%; min-width: 0; }
+.flow-li > .how-edit { flex: 1 1 100%; }
+.flow-li .how-edit li { overflow-wrap: anywhere; }
 
 /* ホームへ：どの画面でも、画面の下に出しっぱなし */
 .home-fab { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 4; min-height: 48px; min-width: 150px; display: flex; align-items: center; justify-content: center; padding: 8px 26px; border-radius: 999px; background: #fff; color: var(--acc-deep); font-weight: 700; text-decoration: none; border: 3px solid var(--mark); box-shadow: 0 6px 16px rgba(60,90,130,.22); }
 .home-fab::before { content: "\2302"; margin-right: .4em; font-size: 1.2em; }
 .face { padding-bottom: 110px; }
+.flow-li .how-edit li { border: none; background: none; box-shadow: none; padding: 2px 0; }
 
 </style>
 </head>
