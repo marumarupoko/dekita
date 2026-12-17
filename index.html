@@ -239,6 +239,13 @@ h2::before{content:"☁";background:none;width:auto;height:auto;color:var(--mark
 .btn.parent{--acc:#7561b8;--acc-deep:#5a4797;--mark:#c4b8e8}
 .btn.both{--acc:#b57c1c;--acc-deep:#8a5c10;--mark:#f7d596}
 
+/* その場で読める：声かけを大きく・1つずつ区切る */
+.big-say { list-style: none; padding-left: 0; }
+.big-say li { font-size: 1.3rem; line-height: 1.6; font-weight: 700; color: var(--ink); background: #fff; border-radius: 22px; padding: 14px 18px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(80,120,160,.12); }
+.btn.big.now { background: var(--acc-deep); border-color: var(--acc-deep); color: #fff; min-height: 84px; font-size: 1.25rem; }
+.btn.big.now small { color: rgba(255,255,255,.92); }
+.big-say .basis { display: block; font-size: .78rem; font-weight: 400; color: var(--ink-soft); margin-top: 2px; line-height: 1.4; }
+
 </style>
 </head>
 <body>
@@ -1394,6 +1401,7 @@ window.APP_DATA = {
     findQuery = ""; pages.find = 0; pages.findAll = 0;
     return '<main class="face face-parent">' + back("#/", "はじめに もどる") +
       "<h1>おうちの人</h1>" + notice() +
+      '<p><a class="btn big now" href="#/p/now">いま、困ってる！<small>その場で言える言葉を、すぐ出します</small></a></p>' +
       topFind() + todayGoalCard() +
       '<p class="sub">「じぶん」の画面は本人だけの場所です。開かない約束にしておくと、本人の安心につながりやすくなります。</p>' +
       goodCard() +
@@ -1528,12 +1536,24 @@ window.APP_DATA = {
       }) + "</div></main>";
   };
 
+  // いま困ってる！：文字を打たずに、いちばん多い3つの場面へ。ほかは探す
+  V.p_now = function () {
+    sceneBack = "#/p/now";
+    return '<main class="face face-parent">' + back("#/p") + "<h2>いま、いちばん近いのは？</h2>" +
+      '<p class="sub">まず、息を1回ゆっくり吐きましょう。選ぶと、言える言葉がすぐ出ます。</p>' +
+      '<div class="stack">' +
+        link("怒って、物に当たる・大声を出す", "#/p/scene/s_angry", "big parent left") +
+        link("「やらない」と言う・動かない", "#/p/scene/s_stubborn", "big parent left") +
+        link("声をかけても、返事がない", "#/p/scene/s_ignored", "big parent left") +
+      '</div><p class="foot"><a href="#/p/scenes">ほかの場面を探す</a></p></main>';
+  };
+
   V.p_scene = function (id) {
     var s = allScenes().filter(function (x) { return x.id === id; })[0];
     if (!s) return V.p_scenes();
     return '<main class="face face-parent">' + back(sceneBack) +
       "<h2>" + esc(s.title) + "</h2>" +
-      '<h3>使える声かけ</h3><ul class="say">' + s.say.map(function (x) {
+      '<h3>いま 言える言葉</h3><ul class="say big-say">' + s.say.map(function (x) {
         return "<li>「" + esc(x.text) + "」" + basisTags(x.basis) + "</li>";
       }).join("") + "</ul>" +
       '<h3>避けたい声かけ</h3><div class="avoid">' + s.avoid.map(function (a) {
@@ -1979,6 +1999,7 @@ window.APP_DATA = {
       if (p[1] === "pair") return p[2] ? V.p_pairIn(p[2]) : V.p_pair();
       if (p[1] === "shots") return V.p_shots();
       if (p[1] === "good") return V.p_good();
+      if (p[1] === "now") return V.p_now();
       if (p[1] === "cases") return V.p_cases();
       if (p[1] === "case") return V.p_case(p[2]);
       if (p[1] === "worries") return p[2] != null ? V.p_worryList(p[2]) : V.p_worries();
