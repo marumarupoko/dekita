@@ -274,6 +274,14 @@ h2::before{content:"☁";background:none;width:auto;height:auto;color:var(--mark
 .face { padding-bottom: 110px; }
 .flow-li .how-edit li { border: none; background: none; box-shadow: none; padding: 2px 0; }
 
+.progress-text { font-size: 1.15rem; font-weight: 800; color: var(--ink); margin: 6px 0 0; }
+.card.saved { background: #eaf7ee; border: 3px solid #4dbb62; border-radius: 18px; padding: 12px 16px; margin: 12px 0; }
+.card.saved p { margin: 4px 0; }
+/* ホームへ：決定ボタンに重ならないよう、右上の小さなボタンに（月は外した） */
+.home-fab { top: 12px; right: 12px; left: auto; bottom: auto; transform: none; min-width: 0; min-height: 46px; padding: 6px 16px; font-size: .95rem; }
+html::before { display: none; }
+.face { padding-bottom: 56px; }
+
 </style>
 </head>
 <body>
@@ -1301,16 +1309,18 @@ window.APP_DATA = {
     var body;
     if (cur < 0) {
       body = '<div class="clear-card"><p class="big-text">ゴール！ ぜんぶ おわったよ</p></div>' +
-        '<p class="sub"><button type="button" class="tiny" data-act="flowUndo" data-arg="' + esc(f.steps[n - 1].id) + '">1つ もどす</button></p>';
+        '<p class="sub"><button type="button" class="tiny" data-act="flowUndo" data-arg="' + esc(f.steps[n - 1].id) + '">おわったを とりけす</button></p>';
     } else {
       var s = f.steps[cur], how = stepHow(s);
       body = '<div class="stage-card"><p class="stage-no">ステージ ' + (cur + 1) + "</p>" +
         '<p class="stage-icon">' + stepIcon(s) + '</p><p class="stage-name">' + esc(s.label) + "</p>" +
         (how.length ? '<ol class="how">' + how.map(function (h) { return "<li>" + esc(h) + "</li>"; }).join("") + "</ol>" : "") +
         btn("おわった！", "flowDone", s.id, "big kid") + "</div>" +
-        (cur > 0 ? '<p class="sub"><button type="button" class="tiny" data-act="flowUndo" data-arg="' + esc(f.steps[cur - 1].id) + '">1つ もどす</button></p>' : "");
+        (cur > 0 ? '<p class="sub"><button type="button" class="tiny" data-act="flowUndo" data-arg="' + esc(f.steps[cur - 1].id) + '">まえの おわったを とりけす</button></p>' : "");
     }
+    var nDone = f.steps.filter(function (x) { return x.done; }).length;
     return '<main class="face face-kid obby">' + back("#/c") + "<h2>きょうの ステージ</h2>" +
+      '<p class="progress-text">' + nDone + "つ おわった ／ ぜんぶで " + n + "つ</p>" +
       '<ol class="track" aria-label="ステージ ' + (cur < 0 ? n : cur + 1) + " / " + n + '">' + track + "</ol>" + body +
       '<p class="sub">じゅんばんは かわる ことが あるよ。そのときは おうちの人と はなそう。</p></main>';
   };
@@ -1653,6 +1663,11 @@ window.APP_DATA = {
       '<input id="flowIn" type="text" maxlength="30" autocomplete="off" placeholder="名前や薬の名前は書かなくて大丈夫です">' +
       btn("追加する", "flowAdd", null, "parent") + "</form>";
     var body;
+    var status = today
+      ? '<div class="card saved"><p><strong>✓ 保存しました。</strong>今日の流れは、本人の「じぶん」の画面に出ています（' + today.steps.length + "つ）。</p>" +
+        '<p class="sub">本人が「おわった！」を押したかどうかは、親の画面には出ません。直すとすぐ本人の画面に反映されます。</p>' +
+        btn("本人の画面から外す（取り消す）", "flowClear", null, "quiet") + "</div>"
+      : "";
     if (today) {
       body = '<ol class="list flow-edit">' + today.steps.map(function (s, i) {
         var how = stepHow(s), own = s.how && s.how.length;
@@ -1681,7 +1696,7 @@ window.APP_DATA = {
         return btn(esc(t.label), "flowTpl", String(i), "big parent");
       }).join("") + "</div><h3>1つずつ書く</h3>" + addForm;
     }
-    return '<main class="face face-parent">' + back("#/p/ask") + "<h2>今日の流れ</h2>" + intro + body + "</main>";
+    return '<main class="face face-parent">' + back("#/p/ask") + "<h2>今日の流れ</h2>" + status + intro + body + "</main>";
   };
 
   V.p_cards = function () {
@@ -2162,7 +2177,7 @@ window.APP_DATA = {
     flowTpl: function (i) {
       var t = D.flowTemplates[+i]; if (!t) return;
       S.flow = { date: todayStr(), steps: t.steps.map(function (l) { return { id: uid(), label: l, done: false }; }) };
-      save(); render(true);
+      save(); render();
     },
     flowAdd: function () {
       var el = document.getElementById("flowIn"), label = ((el && el.value) || "").trim();
@@ -2204,9 +2219,9 @@ window.APP_DATA = {
       if (i > 0) { var x = a[i - 1]; a[i - 1] = a[i]; a[i] = x; save(); render(true); }
     },
     flowClear: function () {
-      ask("今日の ながれを ぜんぶ けして、つくりなおしますか？", "けす", function () { S.flow = null; save(); render(true); });
+      ask("今日の流れを全部消して、本人の画面から外します。つくり直しますか？", "消す", function () { S.flow = null; save(); render(true); });
     },
-    flowReuse: function () { if (S.flow) { S.flow.date = todayStr(); S.flow.steps.forEach(function (s) { s.done = false; }); save(); render(true); } },
+    flowReuse: function () { if (S.flow) { S.flow.date = todayStr(); S.flow.steps.forEach(function (s) { s.done = false; }); save(); render(); } },
     flowDone: function (id) { if (S.flow) { S.flow.steps.forEach(function (s) { if (s.id === id) s.done = true; }); save(); render(true); } },
     flowUndo: function (id) { if (S.flow) { S.flow.steps.forEach(function (s) { if (s.id === id) s.done = false; }); save(); render(true); } },
     shareOn: function (id) { S.records.forEach(function (r) { if (r.id === id) r.shared = true; }); save(); render(true); },
