@@ -282,6 +282,12 @@ h2::before{content:"☁";background:none;width:auto;height:auto;color:var(--mark
 html::before { display: none; }
 .face { padding-bottom: 56px; }
 
+/* 最初の画面：何のアプリかの一言と、おうちの人向けの小さな入口（2026-12-17 案C） */
+.lead.home-what { color: var(--ink); font-weight: 700; font-size: 1rem; line-height: 1.6; margin-bottom: 4px; }
+.home-more { text-align: center; margin-top: 18px; }
+.home-more p { margin: 0 0 2px; color: var(--ink-soft); font-size: .92rem; }
+.home-more a { display: block; width: max-content; max-width: 100%; margin: 0 auto; padding: 10px 8px; min-height: 44px; box-sizing: border-box; color: var(--ink-soft); font-size: .98rem; }
+
 </style>
 </head>
 <body>
@@ -1250,17 +1256,17 @@ window.APP_DATA = {
   V.home = function () {
     return '<main class="face face-home">' +
       '<h1>できたこと</h1>' +
+      '<p class="lead home-what">できたことを のこして、<br>おうちの人は 声かけを さがせる アプリ。</p>' +
       '<p class="lead">だれが つかう？</p>' +
       '<div class="stack">' +
-        link("じぶん<small>できたことを のこす</small>", "#/c", "big kid") +
-        link("おうちの人（困りごとを探す）<small>声かけ・ほかの家の話・受診メモ</small>", "#/p", "big parent") +
+        link("じぶん<small>できたことを のこす（ほんにんだけ）</small>", "#/c", "big kid") +
+        link("おうちの人<small>困ったときの声かけを探す</small>", "#/p", "big parent") +
         link("いっしょに<small>見せてくれた できたこと・おねがいカード</small>", "#/t", "big both") +
       "</div>" +
-      '<h2 class="home-sub">おうちの人向け</h2>' +
-      '<div class="stack">' +
-        link("おねがい・つながり<small>お願いカード・今日の流れ</small>", "#/p/ask", "big parent") +
-        link("通院と悩み<small>受診メモ・悩みの考え方</small>", "#/p/clinic", "big parent") +
-      "</div>" +
+      '<nav class="home-more" aria-label="おうちの人向け"><p>おうちの人向け</p>' +
+        '<a href="#/p/ask">お願いカード・今日の流れ</a>' +
+        '<a href="#/p/clinic">受診メモ・悩みの考え方</a>' +
+      "</nav>" +
       '<p class="foot"><a href="#/about">このアプリについて・記録を消す</a></p>' +
       notice() + "</main>";
   };
